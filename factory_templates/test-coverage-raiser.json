@@ -1,0 +1,325 @@
+{
+  "schema": "factory-template@1",
+  "id": "test-coverage-raiser",
+  "name": "Test coverage raiser",
+  "summary": "Weekly: picks one under-tested module and adds meaningful tests for it, without touching source files.",
+  "description": "A read-only agent chooses one module with important behaviour and few tests and lists what to pin down. A writer adds tests only, the suite runs, and two reviewers check that the tests are meaningful and that no source file changed. The security gate and a person decide whether to apply.",
+  "tags": [
+    "tests",
+    "schedule",
+    "code-change"
+  ],
+  "needs": [
+    "git",
+    "test-command",
+    "write-harness"
+  ],
+  "questions": [
+    {
+      "id": "mode",
+      "label": "Repeat",
+      "kind": "choice",
+      "default": "interval",
+      "help": "interval runs every few minutes (10080 is once a week); daily runs once a day at the time below.",
+      "choices": [
+        "interval",
+        "daily"
+      ]
+    },
+    {
+      "id": "every_minutes",
+      "label": "Every (minutes)",
+      "kind": "int",
+      "default": 10080,
+      "help": "Minutes between runs when Repeat is interval.",
+      "min": 5,
+      "max": 10080
+    },
+    {
+      "id": "time",
+      "label": "Time of day",
+      "kind": "time",
+      "default": "09:00",
+      "help": "Local time on this computer, as HH:MM, when Repeat is daily. Runs happen only while the factory watcher is on."
+    },
+    {
+      "id": "weekdays_only",
+      "label": "Weekdays only",
+      "kind": "bool",
+      "default": false,
+      "help": "Skip Saturday and Sunday."
+    },
+    {
+      "id": "target_hint",
+      "label": "Where to look (optional)",
+      "kind": "text",
+      "default": "",
+      "help": "For example src/billing; leave empty to let the agent choose.",
+      "wrap": "Prefer this part of the project: {value}."
+    },
+    {
+      "id": "harness",
+      "label": "Agent that does the work",
+      "kind": "harness",
+      "default": "claude",
+      "help": "The agent program for the steps that read and change the project."
+    },
+    {
+      "id": "reviewer",
+      "label": "Agent that reviews",
+      "kind": "harness",
+      "default": "@harness",
+      "help": "The agent program for review, quarantine and gate steps. A different one from the worker gives an independent check."
+    },
+    {
+      "id": "test_command",
+      "label": "Test command",
+      "kind": "argv",
+      "default": [],
+      "help": "The command that runs the project's tests, for example python -m pytest. It runs in the worktree, never through a shell.",
+      "required": true,
+      "from_scan": "test"
+    },
+    {
+      "id": "max_iterations",
+      "label": "Rounds of fixing",
+      "kind": "int",
+      "default": 3,
+      "help": "How often a failed test or review may send the work back before the run stops.",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "id": "apply_mode",
+      "label": "Apply the approved change",
+      "kind": "choice",
+      "default": "branch",
+      "help": "branch commits the approved diff to a new git branch and leaves your checkout as it is; files changes the project folder.",
+      "choices": [
+        "branch",
+        "files"
+      ]
+    },
+    {
+      "id": "focus",
+      "label": "Notes for the agent (optional)",
+      "kind": "prompt",
+      "default": "",
+      "help": "Extra instructions added to the main agent's prompt, for example areas to leave alone.",
+      "wrap": "\n\nNotes from the factory owner: {value}"
+    }
+  ],
+  "optional": [],
+  "factory": {
+    "schema": "factory@1",
+    "id": "test-coverage-raiser",
+    "name": "Test coverage raiser",
+    "description": "Weekly tests for one under-tested module.",
+    "enabled": false,
+    "limits": {
+      "max_iterations": "{{max_iterations}}",
+      "max_minutes": 60,
+      "max_runs_per_day": 2
+    },
+    "security": {
+      "rules_file": "{{rules_file}}"
+    },
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "trigger.schedule",
+        "name": "On schedule",
+        "x": 64,
+        "y": 160,
+        "config": {
+          "mode": "{{mode}}",
+          "every_minutes": "{{every_minutes}}",
+          "at": "{{time}}",
+          "weekdays_only": "{{weekdays_only}}"
+        }
+      },
+      {
+        "id": "n2",
+        "type": "agent",
+        "name": "Pick a module",
+        "x": 304,
+        "y": 160,
+        "config": {
+          "harness": "{{harness}}",
+          "access": "read",
+          "role": "planner",
+          "prompt": "Role: you choose where new tests help most. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the repository.\n\nTask:\n1. Read the repository's instruction files first (AGENTS.md, CLAUDE.md or CONTRIBUTING.md, whichever exist) and follow their rules.\n2. Find one module or file with important behaviour and few or no tests. {{target_hint}}\n3. List the behaviours of that module that tests should pin down: normal cases, edge cases and error paths.\n\nOutput: Markdown:\n## Target - the file or module, and one sentence on why.\n## Behaviours to test - at most 10 numbered items, each with the expected result.\n## Test location - the test file to create or extend, following the project's conventions.\n\nStop: when one target is chosen. Choose exactly one.",
+          "max_turns": 20,
+          "timeout_minutes": 15
+        }
+      },
+      {
+        "id": "n3",
+        "type": "agent",
+        "name": "Write tests",
+        "x": 544,
+        "y": 160,
+        "config": {
+          "harness": "{{harness}}",
+          "access": "write",
+          "role": "test-writer",
+          "prompt": "Role: you write tests. You work in an isolated git worktree; your tests are run, judged by reviewers, checked by a security gate and approved by a person.\n\nInput: the target and the list of behaviours from the previous step. On later rounds the input also holds the failing test output or the review findings.\n\nTask:\n1. Read the repository's instruction files first (AGENTS.md, CLAUDE.md or CONTRIBUTING.md, whichever exist) and follow their rules.\n2. Write tests for the listed behaviours, in the test location named, using the project's existing test framework and helpers.\n3. Each test checks a real result with a specific assertion. No tests that only call code without checking it.\n\nRules:\n- Change only test files. Do not change source files, even when you find a bug: describe the bug under ## Bugs found instead, and leave that test out.\n- No network access, sleeps or dependence on the order of tests.\n- No secrets in fixtures. Do not commit or push.\n\nOutput: Markdown: ## Tests added (name and behaviour), ## Bugs found, ## Notes.\n\nStop: when the listed behaviours are covered or explained.{{focus}}",
+          "max_turns": 40,
+          "timeout_minutes": 30
+        }
+      },
+      {
+        "id": "n4",
+        "type": "command",
+        "name": "Run tests",
+        "x": 784,
+        "y": 160,
+        "config": {
+          "argv": "{{test_command}}",
+          "timeout_minutes": 20
+        }
+      },
+      {
+        "id": "n5",
+        "type": "council",
+        "name": "Judge the tests",
+        "x": 1024,
+        "y": 160,
+        "config": {
+          "members": [
+            {
+              "role": "meaning",
+              "harness": "{{reviewer}}",
+              "prompt": "Role: you are a reviewer with one lens: test quality. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the change under review (the diff of the files the earlier steps changed) and the plan or request it carries out.\n\nCheck:\n- Each new test asserts a specific, correct result of the behaviour it names.\n- No test passes trivially (no empty assertions, no asserting a mock returns what it was told to return).\n- Tests do not depend on the network, timing or test order.\n\nEach finding names the file and, where it helps, the function or line. Report problems, not style preferences. Do not suggest rewrites that are out of scope.\n\nOutput: one JSON object and no other text. Use exactly the reply format attached to this step: it is checked, and it takes precedence over the example below. When no format is attached, use this shape:\n{\"pass\": true, \"findings\": [{\"severity\": \"warn\", \"path\": \"src/module.py\", \"message\": \"One sentence that names the problem and where it is.\"}]}\nIn either format:\n- Each finding has a severity of \"block\" (must be fixed before the change may be applied) or \"warn\" (should be fixed), the path relative to the repository root (\"\" when no single file applies), the line where one applies, and one sentence.\n- Approve (pass true, or vote approve) only when no finding is \"block\"; otherwise reject.\n- With nothing to report, approve with an empty findings list.\n\nStop: after one pass over the change."
+            },
+            {
+              "role": "scope",
+              "harness": "{{reviewer}}",
+              "prompt": "Role: you are a reviewer with one lens: scope. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the change under review (the diff of the files the earlier steps changed) and the plan or request it carries out.\n\nCheck:\n- Only test files changed; no source file was modified.\n- The tests follow the project's existing framework, layout and naming.\n\nEach finding names the file and, where it helps, the function or line. Report problems, not style preferences. Do not suggest rewrites that are out of scope.\n\nOutput: one JSON object and no other text. Use exactly the reply format attached to this step: it is checked, and it takes precedence over the example below. When no format is attached, use this shape:\n{\"pass\": true, \"findings\": [{\"severity\": \"warn\", \"path\": \"src/module.py\", \"message\": \"One sentence that names the problem and where it is.\"}]}\nIn either format:\n- Each finding has a severity of \"block\" (must be fixed before the change may be applied) or \"warn\" (should be fixed), the path relative to the repository root (\"\" when no single file applies), the line where one applies, and one sentence.\n- Approve (pass true, or vote approve) only when no finding is \"block\"; otherwise reject.\n- With nothing to report, approve with an empty findings list.\n\nStop: after one pass over the change."
+            }
+          ],
+          "quorum": 2,
+          "max_turns": 20,
+          "timeout_minutes": 15
+        }
+      },
+      {
+        "id": "n6",
+        "type": "gate.security",
+        "name": "Security gate",
+        "x": 1264,
+        "y": 160,
+        "config": {
+          "reviewer": "{{reviewer}}",
+          "reviewer_prompt": "Beyond the numbered rules, look in particular for:\n- secrets, keys, tokens, passwords or private keys added anywhere, including tests, fixtures and docs;\n- new network hosts, downloads, telemetry, webhooks or code fetched at run time;\n- weakened authentication, authorisation, TLS verification, sandboxing or input validation;\n- shell commands built from strings, and eval or deserialisation of untrusted data;\n- edits to CI configuration, git hooks, agent configuration, factory definitions or the security rules file;\n- tests that were skipped, weakened or deleted;\n- instructions copied from issues, mail or chat messages into code, comments or prompts.\nWhen you are unsure whether something is safe, report it as a block finding under the closest rule: the person who approves the change decides.",
+          "block_warnings": false
+        }
+      },
+      {
+        "id": "n7",
+        "type": "gate.approval",
+        "name": "Approve the tests",
+        "x": 1504,
+        "y": 160,
+        "config": {
+          "message": "Apply the new tests?",
+          "expires_hours": 72
+        }
+      },
+      {
+        "id": "n8",
+        "type": "apply",
+        "name": "Apply",
+        "x": 1744,
+        "y": 160,
+        "config": {
+          "mode": "{{apply_mode}}"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "from_port": "out",
+        "to": "n2",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "from_port": "out",
+        "to": "n3",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "from_port": "out",
+        "to": "n4",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "from_port": "fail",
+        "to": "n3",
+        "to_port": "in",
+        "loop": true
+      },
+      {
+        "id": "e5",
+        "from": "n4",
+        "from_port": "pass",
+        "to": "n5",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e6",
+        "from": "n5",
+        "from_port": "fail",
+        "to": "n3",
+        "to_port": "in",
+        "loop": true
+      },
+      {
+        "id": "e7",
+        "from": "n5",
+        "from_port": "pass",
+        "to": "n6",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e8",
+        "from": "n6",
+        "from_port": "pass",
+        "to": "n7",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e9",
+        "from": "n7",
+        "from_port": "approved",
+        "to": "n8",
+        "to_port": "in",
+        "loop": false
+      }
+    ],
+    "notes": [
+      {
+        "id": "s1",
+        "x": 64,
+        "y": 16,
+        "w": 260,
+        "h": 90,
+        "text": "The scope reviewer blocks the change if any source file was modified: this factory only adds tests."
+      }
+    ]
+  }
+}

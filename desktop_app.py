@@ -194,8 +194,17 @@ def exit_text(code):
     return f"The desktop window closed unexpectedly ({how}). Start Agent Workbench again; if it repeats, run cli.py doctor in the Agent Workbench folder."
 
 
+def _bridge_python():
+    exe = Path(sys.executable)
+    if sys.platform == "win32" and exe.name.lower() == "pythonw.exe":
+        console = exe.with_name("python.exe")
+        if console.is_file():
+            return str(console)
+    return sys.executable
+
+
 def launch(engine):
-    env = dict(os.environ, WORKBENCH_PYTHON=sys.executable, PYTHONUTF8="1")
+    env = dict(os.environ, WORKBENCH_PYTHON=_bridge_python(), PYTHONUTF8="1")
     env.pop("ELECTRON_RUN_AS_NODE", None)
     if (
         sys.platform == "linux"

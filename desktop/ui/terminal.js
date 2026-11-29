@@ -234,18 +234,37 @@
   }
 
   let fitFrame = 0;
-  const sizeLater = AW.debounce(() => size(current()), SIZE_MS);
-  function fitNow() {
+  let draggingDock = false;
+  let lastBoxW = 0;
+  let lastBoxH = 0;
+  const sizeLater = AW.debounce(() => {
+    if (!draggingDock) size(current());
+  }, SIZE_MS);
+  function fitNow(force = false) {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
       const rec = current();
-      if (!rec || !rec.opened || !dockShown()) return;
+      const screen = AW.$("term-screen");
+      if (!rec || !rec.opened || !dockShown() || !screen) return;
+      const w = screen.clientWidth;
+      const h = screen.clientHeight;
+      if (w < 40 || h < 40) return;
+      if (!force && Math.abs(w - lastBoxW) < 2 && Math.abs(h - lastBoxH) < 2 && rec.sized) return;
+      lastBoxW = w;
+      lastBoxH = h;
       try {
-        rec.fit.fit();
+        const dims = rec.fit && typeof rec.fit.proposeDimensions === "function" ? rec.fit.proposeDimensions() : null;
+        if (dims && Number.isFinite(dims.cols) && Number.isFinite(dims.rows) && dims.cols >= 2 && dims.rows >= 2) {
+          if (dims.cols !== rec.term.cols || dims.rows !== rec.term.rows) {
+            rec.term.resize(dims.cols, dims.rows);
+          }
+        } else {
+          rec.fit.fit();
+        }
       } catch (thrown) {
         console.error(thrown);
       }
-      sizeLater();
+      if (!draggingDock) sizeLater();
     });
   }
 
@@ -270,10 +289,10 @@
     if (!rec.opened) {
       rec.term.open(rec.box);
       rec.opened = true;
-      fitNow();
+      fitNow(true);
     } else if (!already) {
+      fitNow(true);
       rec.term.refresh(0, rec.term.rows - 1);
-      fitNow();
     }
   }
 
@@ -672,6 +691,7 @@
     handle.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
+      draggingDock = true;
       drag = { y: event.clientY, from: shown(), pointer: event.pointerId };
       handle.setPointerCapture(event.pointerId);
       handle.classList.add("dragging");
@@ -682,8 +702,11 @@
     const stop = (event) => {
       if (!drag || event.pointerId !== drag.pointer) return;
       drag = null;
+      draggingDock = false;
       handle.classList.remove("dragging");
       applyHeight(shown(), true);
+      fitNow(true);
+      sizeLater();
     };
     handle.addEventListener("pointerup", stop);
     handle.addEventListener("pointercancel", stop);
@@ -783,7 +806,11 @@
     AW.$("terminal-list").addEventListener("change", (event) => select(event.currentTarget.value));
     wireResize();
     wide.addEventListener("change", paint);
-    new ResizeObserver(() => fitNow()).observe(AW.$("term-screen"));
+    new ResizeObserver((entries) => {
+      const box = entries && entries[0] && entries[0].contentRect;
+      if (box && Math.abs(box.width - lastBoxW) < 2 && Math.abs(box.height - lastBoxH) < 2) return;
+      fitNow(false);
+    }).observe(AW.$("term-screen"));
     document.addEventListener("visibilitychange", () => {
       const rec = current();
       if (rec && rec.timer) schedule(rec);

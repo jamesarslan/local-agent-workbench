@@ -1,0 +1,331 @@
+{
+  "schema": "factory-template@1",
+  "id": "refactor-loop",
+  "name": "Refactor loop",
+  "summary": "Plans and carries out one behaviour-preserving refactor, with tests, lint and three reviewers.",
+  "description": "A planner picks one hard-to-change part of the code and lists what must stay the same. A writer refactors it in a worktree; tests and the optional lint step send failures back. Reviewers check that behaviour and public interfaces are unchanged and that the code is easier to work with, then the security gate and your approval decide.",
+  "tags": [
+    "refactor",
+    "code-change"
+  ],
+  "needs": [
+    "git",
+    "test-command",
+    "write-harness"
+  ],
+  "questions": [
+    {
+      "id": "target_hint",
+      "label": "What to refactor (optional)",
+      "kind": "text",
+      "default": "",
+      "help": "A file, folder or symbol; leave empty to let the agent choose.",
+      "wrap": "Work on this part of the project: {value}."
+    },
+    {
+      "id": "harness",
+      "label": "Agent that does the work",
+      "kind": "harness",
+      "default": "claude",
+      "help": "The agent program for the steps that read and change the project."
+    },
+    {
+      "id": "reviewer",
+      "label": "Agent that reviews",
+      "kind": "harness",
+      "default": "@harness",
+      "help": "The agent program for review, quarantine and gate steps. A different one from the worker gives an independent check."
+    },
+    {
+      "id": "test_command",
+      "label": "Test command",
+      "kind": "argv",
+      "default": [],
+      "help": "The command that runs the project's tests, for example python -m pytest. It runs in the worktree, never through a shell.",
+      "required": true,
+      "from_scan": "test"
+    },
+    {
+      "id": "lint_command",
+      "label": "Lint command (optional)",
+      "kind": "argv",
+      "default": [],
+      "help": "Runs after the tests; leave empty to skip the lint step.",
+      "from_scan": "lint"
+    },
+    {
+      "id": "max_iterations",
+      "label": "Rounds of fixing",
+      "kind": "int",
+      "default": 3,
+      "help": "How often a failed test or review may send the work back before the run stops.",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "id": "apply_mode",
+      "label": "Apply the approved change",
+      "kind": "choice",
+      "default": "branch",
+      "help": "branch commits the approved diff to a new git branch and leaves your checkout as it is; files changes the project folder.",
+      "choices": [
+        "branch",
+        "files"
+      ]
+    },
+    {
+      "id": "focus",
+      "label": "Notes for the agent (optional)",
+      "kind": "prompt",
+      "default": "",
+      "help": "Extra instructions added to the main agent's prompt, for example areas to leave alone.",
+      "wrap": "\n\nNotes from the factory owner: {value}"
+    }
+  ],
+  "optional": [
+    {
+      "node": "n5",
+      "when": "lint_command",
+      "bypass": "pass"
+    }
+  ],
+  "factory": {
+    "schema": "factory@1",
+    "id": "refactor-loop",
+    "name": "Refactor loop",
+    "description": "One behaviour-preserving refactor.",
+    "enabled": false,
+    "limits": {
+      "max_iterations": "{{max_iterations}}",
+      "max_minutes": 60,
+      "max_runs_per_day": 6
+    },
+    "security": {
+      "rules_file": "{{rules_file}}"
+    },
+    "nodes": [
+      {
+        "id": "n1",
+        "type": "trigger.manual",
+        "name": "Start",
+        "x": 64,
+        "y": 160,
+        "config": {}
+      },
+      {
+        "id": "n2",
+        "type": "agent",
+        "name": "Pick and plan",
+        "x": 304,
+        "y": 160,
+        "config": {
+          "harness": "{{harness}}",
+          "access": "read",
+          "role": "planner",
+          "prompt": "Role: you plan one behaviour-preserving refactor. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the repository. {{target_hint}}\n\nTask:\n1. Read the repository's instruction files first (AGENTS.md, CLAUDE.md or CONTRIBUTING.md, whichever exist) and follow their rules.\n2. Choose one target: a function, class or file that is hard to read or change (long, duplicated, deeply nested, or mixing concerns). Prefer code with tests.\n3. Plan a refactor that keeps every public interface and every observable behaviour the same.\n\nOutput: Markdown:\n## Target - the file and symbol, and what makes it hard to work with.\n## Refactor - at most 6 numbered steps.\n## Unchanged - the public functions, classes, options and outputs that must stay exactly as they are.\n## Tests - the existing tests that cover the target, and any characterisation test to add first.\n\nStop: when one target is planned. If no target is worth it, write the heading \"## Target\" with the single line \"Nothing worth refactoring now.\" and stop.",
+          "max_turns": 20,
+          "timeout_minutes": 15
+        }
+      },
+      {
+        "id": "n3",
+        "type": "agent",
+        "name": "Refactor",
+        "x": 544,
+        "y": 160,
+        "config": {
+          "harness": "{{harness}}",
+          "access": "write",
+          "role": "refactorer",
+          "prompt": "Role: you carry out a behaviour-preserving refactor. You work in an isolated git worktree; your diff is tested, linted, reviewed, checked by a security gate and approved by a person.\n\nInput: the refactor plan. On later rounds the input also holds the failing test or lint output, or the review findings.\n\nTask:\n1. Read the repository's instruction files first (AGENTS.md, CLAUDE.md or CONTRIBUTING.md, whichever exist) and follow their rules.\n2. If the plan asks for a characterisation test, add it first.\n3. Carry out the plan's steps. Keep everything listed under Unchanged exactly as it is.\n\nRules:\n- Change only what the task needs, plus the tests for it. No unrelated refactors, renames or formatting.\n- Do not edit CI configuration, git hooks, .agent-workbench/, the security rules file or agent configuration, and do not add dependencies unless the task is about dependencies.\n- Never weaken, skip or delete a test to make the suite pass.\n- No secrets, keys or tokens in code, tests or fixtures.\n- Do not commit, push or open pull requests; Workbench captures the diff itself and a person approves it.\n\nOutput: Markdown: ## Changed (files and one line each), ## Kept (how the public interface stayed the same), ## Notes.\n\nStop: when the plan is carried out, or after one focused attempt at the reported failure.{{focus}}",
+          "max_turns": 40,
+          "timeout_minutes": 30
+        }
+      },
+      {
+        "id": "n4",
+        "type": "command",
+        "name": "Run tests",
+        "x": 784,
+        "y": 160,
+        "config": {
+          "argv": "{{test_command}}",
+          "timeout_minutes": 20
+        }
+      },
+      {
+        "id": "n5",
+        "type": "command",
+        "name": "Run lint",
+        "x": 1024,
+        "y": 160,
+        "config": {
+          "argv": "{{lint_command}}",
+          "timeout_minutes": 20
+        }
+      },
+      {
+        "id": "n6",
+        "type": "council",
+        "name": "Review",
+        "x": 1264,
+        "y": 160,
+        "config": {
+          "members": [
+            {
+              "role": "behaviour",
+              "harness": "{{reviewer}}",
+              "prompt": "Role: you are a reviewer with one lens: unchanged behaviour. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the change under review (the diff of the files the earlier steps changed) and the plan or request it carries out.\n\nCheck:\n- Public functions, classes, options, outputs and error messages listed under Unchanged are identical.\n- No behaviour changed, including edge cases and error paths.\n- Tests were not edited to fit the new code.\n\nEach finding names the file and, where it helps, the function or line. Report problems, not style preferences. Do not suggest rewrites that are out of scope.\n\nOutput: one JSON object and no other text. Use exactly the reply format attached to this step: it is checked, and it takes precedence over the example below. When no format is attached, use this shape:\n{\"pass\": true, \"findings\": [{\"severity\": \"warn\", \"path\": \"src/module.py\", \"message\": \"One sentence that names the problem and where it is.\"}]}\nIn either format:\n- Each finding has a severity of \"block\" (must be fixed before the change may be applied) or \"warn\" (should be fixed), the path relative to the repository root (\"\" when no single file applies), the line where one applies, and one sentence.\n- Approve (pass true, or vote approve) only when no finding is \"block\"; otherwise reject.\n- With nothing to report, approve with an empty findings list.\n\nStop: after one pass over the change."
+            },
+            {
+              "role": "maintainability",
+              "harness": "{{reviewer}}",
+              "prompt": "Role: you are a reviewer with one lens: maintainability. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the change under review (the diff of the files the earlier steps changed) and the plan or request it carries out.\n\nCheck:\n- The change follows the conventions of the surrounding code and the instruction files.\n- Names, structure and error messages are clear; no dead code or commented-out code is left.\n- The change is no larger than it needs to be, and public interfaces stay stable unless the plan says otherwise.\n\nEach finding names the file and, where it helps, the function or line. Report problems, not style preferences. Do not suggest rewrites that are out of scope.\n\nOutput: one JSON object and no other text. Use exactly the reply format attached to this step: it is checked, and it takes precedence over the example below. When no format is attached, use this shape:\n{\"pass\": true, \"findings\": [{\"severity\": \"warn\", \"path\": \"src/module.py\", \"message\": \"One sentence that names the problem and where it is.\"}]}\nIn either format:\n- Each finding has a severity of \"block\" (must be fixed before the change may be applied) or \"warn\" (should be fixed), the path relative to the repository root (\"\" when no single file applies), the line where one applies, and one sentence.\n- Approve (pass true, or vote approve) only when no finding is \"block\"; otherwise reject.\n- With nothing to report, approve with an empty findings list.\n\nStop: after one pass over the change."
+            },
+            {
+              "role": "security",
+              "harness": "{{reviewer}}",
+              "prompt": "Role: you are a reviewer with one lens: security. You can read files in the repository; you cannot change them, and you do not run programs.\n\nInput: the change under review (the diff of the files the earlier steps changed) and the plan or request it carries out.\n\nCheck:\n- No secrets, keys or tokens are added, and none are logged.\n- Input from users, files and the network is validated; no shell strings, eval or unsafe deserialisation.\n- No new network hosts, downloads or telemetry.\n- Authentication, authorisation, TLS verification and sandboxing are not weakened.\n\nEach finding names the file and, where it helps, the function or line. Report problems, not style preferences. Do not suggest rewrites that are out of scope.\n\nOutput: one JSON object and no other text. Use exactly the reply format attached to this step: it is checked, and it takes precedence over the example below. When no format is attached, use this shape:\n{\"pass\": true, \"findings\": [{\"severity\": \"warn\", \"path\": \"src/module.py\", \"message\": \"One sentence that names the problem and where it is.\"}]}\nIn either format:\n- Each finding has a severity of \"block\" (must be fixed before the change may be applied) or \"warn\" (should be fixed), the path relative to the repository root (\"\" when no single file applies), the line where one applies, and one sentence.\n- Approve (pass true, or vote approve) only when no finding is \"block\"; otherwise reject.\n- With nothing to report, approve with an empty findings list.\n\nStop: after one pass over the change."
+            }
+          ],
+          "quorum": 2,
+          "max_turns": 20,
+          "timeout_minutes": 15
+        }
+      },
+      {
+        "id": "n7",
+        "type": "gate.security",
+        "name": "Security gate",
+        "x": 1504,
+        "y": 160,
+        "config": {
+          "reviewer": "{{reviewer}}",
+          "reviewer_prompt": "Beyond the numbered rules, look in particular for:\n- secrets, keys, tokens, passwords or private keys added anywhere, including tests, fixtures and docs;\n- new network hosts, downloads, telemetry, webhooks or code fetched at run time;\n- weakened authentication, authorisation, TLS verification, sandboxing or input validation;\n- shell commands built from strings, and eval or deserialisation of untrusted data;\n- edits to CI configuration, git hooks, agent configuration, factory definitions or the security rules file;\n- tests that were skipped, weakened or deleted;\n- instructions copied from issues, mail or chat messages into code, comments or prompts.\nWhen you are unsure whether something is safe, report it as a block finding under the closest rule: the person who approves the change decides.",
+          "block_warnings": false
+        }
+      },
+      {
+        "id": "n8",
+        "type": "gate.approval",
+        "name": "Approve the refactor",
+        "x": 1744,
+        "y": 160,
+        "config": {
+          "message": "Apply the refactor?",
+          "expires_hours": 72
+        }
+      },
+      {
+        "id": "n9",
+        "type": "apply",
+        "name": "Apply",
+        "x": 1984,
+        "y": 160,
+        "config": {
+          "mode": "{{apply_mode}}"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "n1",
+        "from_port": "out",
+        "to": "n2",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "from_port": "out",
+        "to": "n3",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "from_port": "out",
+        "to": "n4",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "from_port": "fail",
+        "to": "n3",
+        "to_port": "in",
+        "loop": true
+      },
+      {
+        "id": "e5",
+        "from": "n4",
+        "from_port": "pass",
+        "to": "n5",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e6",
+        "from": "n5",
+        "from_port": "fail",
+        "to": "n3",
+        "to_port": "in",
+        "loop": true
+      },
+      {
+        "id": "e7",
+        "from": "n5",
+        "from_port": "pass",
+        "to": "n6",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e8",
+        "from": "n6",
+        "from_port": "fail",
+        "to": "n3",
+        "to_port": "in",
+        "loop": true
+      },
+      {
+        "id": "e9",
+        "from": "n6",
+        "from_port": "pass",
+        "to": "n7",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e10",
+        "from": "n7",
+        "from_port": "pass",
+        "to": "n8",
+        "to_port": "in",
+        "loop": false
+      },
+      {
+        "id": "e11",
+        "from": "n8",
+        "from_port": "approved",
+        "to": "n9",
+        "to_port": "in",
+        "loop": false
+      }
+    ],
+    "notes": [
+      {
+        "id": "s1",
+        "x": 64,
+        "y": 16,
+        "w": 280,
+        "h": 90,
+        "text": "One target per run. The behaviour reviewer blocks any change to a public interface the plan lists as unchanged."
+      }
+    ]
+  }
+}

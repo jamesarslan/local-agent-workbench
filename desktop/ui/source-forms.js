@@ -835,7 +835,7 @@
       login.querySelector(".btn-label").textContent = "Open " + agent + " sign-in ↗";
       const present = (AW.state.config && AW.state.config.cli_present) || {};
       missing.hidden = present[agent] !== false;
-      missing.textContent = agent + " is not installed on this computer. Install it under Advanced → Setup first.";
+      missing.textContent = agent + " is not installed on this computer. Install it under Settings → Setup first.";
       result.hidden = true;
       const mine = ticket.next();
       if (agent !== "Codex") {

@@ -903,7 +903,7 @@
       action = { label: "Use it", kind: "primary", run: () => AW.fix.run("server.adopt") };
     } else {
       word = "Stopped";
-      action = { label: "Start", run: (button) => startModel(button), disabled: chosenModel() ? "" : "Choose a model in Advanced → Model library first." };
+      action = { label: "Start", run: (button) => startModel(button), disabled: chosenModel() ? "" : "Choose a model in Settings → Model library first." };
     }
     return { ...base, mark, level, meta: [word, ...parts].filter(Boolean).join(" · "), warn: level === "warn", actions: [action, more(LOCAL, "Local model")].filter(Boolean) };
   }

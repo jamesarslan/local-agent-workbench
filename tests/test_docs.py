@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 PAGE = DOCS / "index.html"
-GUIDES = ("getting-started", "model-sources", "project-setup", "sessions", "troubleshooting", "security-and-data", "reference")
+GUIDES = ("getting-started", "model-sources", "project-setup", "sessions", "troubleshooting", "security-and-data", "reference", "examples")
 GUIDE_FILES = ["docs/README.md", *(f"docs/{name}.md" for name in GUIDES)]
 POLICY = ["SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"]
 PUBLIC = ["README.md", *POLICY, "CHANGELOG.md", *GUIDE_FILES]
@@ -430,6 +430,7 @@ def sources():
         "*.py", "*.sh", "*.ps1", "*.cmd", "*.command", "desktop/*.cjs", "desktop/*.js", "desktop/ui/*.js",
         "desktop/actions.json", "desktop/index.html", "sandbox/Dockerfile", "firecrawl.compose.yml",
         "kits/*/kit.json", "model_catalog.json", "release/build.py", "evals/harbor/*.py",
+        "integrations_catalog.json", "factory_templates/*.json",
     )
     found = []
     for pattern in patterns:

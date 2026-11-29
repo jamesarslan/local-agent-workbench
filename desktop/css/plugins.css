@@ -1,0 +1,190 @@
+/* Settings, Plugins (prefixed plug-). */
+.plug-stack {
+  display: grid;
+  gap: var(--space-6);
+}
+.plug-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.plug-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+.plug-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.plug-cat {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-control);
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.plug-cat[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+  font-weight: var(--weight-medium);
+}
+.plug-accounts {
+  display: grid;
+  gap: var(--space-4);
+}
+.plug-account {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+}
+.plug-account-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+.plug-account-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.plug-account-name {
+  font-weight: var(--weight-strong);
+  font-size: var(--text-base);
+}
+.plug-account-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.plug-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.plug-cli-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  background: var(--surface-control);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.plug-cli-pill[aria-pressed="true"] {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok-text);
+  font-weight: var(--weight-medium);
+}
+.plug-cli-pill[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.plug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+.plug-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.plug-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.plug-card-title {
+  font-weight: var(--weight-strong);
+  font-size: var(--text-base);
+  margin: 0;
+}
+.plug-card-pub {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+.plug-card-summary {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--text-muted);
+  flex: 1 1 auto;
+}
+.plug-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.plug-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.plug-steps {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  display: grid;
+  gap: var(--space-2);
+}
+.plug-tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.plug-dialog-body {
+  display: grid;
+  gap: var(--space-4);
+}
+.plug-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  width: 100%;
+  min-height: 160px;
+}
+.plug-import-list {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 260px;
+  overflow: auto;
+}
+.plug-import-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+.plug-import-main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}

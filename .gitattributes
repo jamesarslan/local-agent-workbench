@@ -7,4 +7,6 @@ Dockerfile text eol=lf
 *.vbs text eol=crlf
 *.lock text eol=lf
 kits/** text eol=lf
+factory_templates/** text eol=lf
+integrations_catalog.json text eol=lf
 docs/*.html text eol=lf

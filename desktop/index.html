@@ -20,6 +20,11 @@
     <link rel="stylesheet" href="css/machines.css" />
     <link rel="stylesheet" href="css/advanced.css" />
     <link rel="stylesheet" href="css/palette.css" />
+    <link rel="stylesheet" href="css/rail.css" />
+    <link rel="stylesheet" href="css/factory.css" />
+    <link rel="stylesheet" href="css/factory-canvas.css" />
+    <link rel="stylesheet" href="css/factory-run.css" />
+    <link rel="stylesheet" href="css/plugins.css" />
   </head>
   <body>
     <button type="button" class="btn skip-link" id="skip-link">Skip to content</button>
@@ -52,6 +57,7 @@
       <symbol id="i-server" viewBox="0 0 16 16"><path d="M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 11h.01" /></symbol>
       <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5.5" cy="10.5" r="2.5" /><path d="M7.5 8.5L13 3M11 5l1.5 1.5M9.3 6.7l1.2 1.2" /></symbol>
       <symbol id="i-plug" viewBox="0 0 16 16"><path d="M6 2v3.5M10 2v3.5M4 5.5h8v2a4 4 0 0 1-8 0zM8 11.5V14" /></symbol>
+      <symbol id="i-factory" viewBox="0 0 16 16"><path d="M1.5 13.5h13M2.5 13.5V7.5L6 5v2.5L9.5 5v2.5H11V2.5h2.5v11M4.5 10.5H6M8 10.5h1.5" /></symbol>
     </svg>
 
     <aside id="rail" aria-label="Main" data-region="rail">
@@ -60,12 +66,15 @@
         <span class="brand-name">Workbench</span>
       </div>
       <nav id="rail-nav" aria-label="Views">
-        <button type="button" class="nav" id="nav-launch" data-route="launch"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-launch" /></svg><span class="nav-label">Launch</span></button>
         <button type="button" class="nav" id="nav-overview" data-route="overview"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-overview" /></svg><span class="nav-label">Overview</span></button>
-        <button type="button" class="nav" id="nav-project" data-route="project"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-project" /></svg><span class="nav-label">Project setup</span></button>
-        <button type="button" class="nav" id="nav-accounts" data-route="accounts"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-connections" /></svg><span class="nav-label">Connections</span></button>
-        <button type="button" class="nav" id="nav-machines" data-route="machines"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-machines" /></svg><span class="nav-label">Machines</span></button>
-        <button type="button" class="nav" id="nav-advanced" data-route="advanced"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-advanced" /></svg><span class="nav-label">Advanced</span></button>
+        <h2 class="group-label nav-group" id="nav-group-project"><span class="nav-group-name">This project</span><span class="nav-group-folder" id="nav-group-folder" hidden></span></h2>
+        <button type="button" class="nav" id="nav-launch" data-route="launch" aria-describedby="nav-group-project"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-launch" /></svg><span class="nav-label">Launch</span></button>
+        <button type="button" class="nav" id="nav-factory" data-route="factory" aria-describedby="nav-group-project"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-factory" /></svg><span class="nav-label">Factory</span></button>
+        <button type="button" class="nav" id="nav-project" data-route="project" aria-describedby="nav-group-project"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-project" /></svg><span class="nav-label">Project setup</span></button>
+        <h2 class="group-label nav-group" id="nav-group-computer"><span class="nav-group-name">This computer</span></h2>
+        <button type="button" class="nav" id="nav-accounts" data-route="accounts" aria-describedby="nav-group-computer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-connections" /></svg><span class="nav-label">Connections</span></button>
+        <button type="button" class="nav" id="nav-machines" data-route="machines" aria-describedby="nav-group-computer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-machines" /></svg><span class="nav-label">Machines</span></button>
+        <button type="button" class="nav" id="nav-advanced" data-route="advanced" aria-describedby="nav-group-computer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-advanced" /></svg><span class="nav-label">Settings</span></button>
       </nav>
       <div id="guide-rail" hidden>
         <ol id="guide-steps" aria-label="Setup steps"></ol>
@@ -204,11 +213,12 @@
         </section>
 
         <section id="overview-view" class="view" hidden aria-labelledby="overview-title"></section>
+        <section id="factory-view" class="view" hidden aria-labelledby="factory-title"></section>
         <section id="project-view" class="view" hidden aria-labelledby="project-title"></section>
         <section id="accounts-view" class="view" hidden aria-labelledby="accounts-title"></section>
         <section id="machines-view" class="view" hidden aria-labelledby="machines-title"></section>
         <section id="advanced-view" class="view" hidden aria-labelledby="advanced-title">
-          <select id="advanced-section" aria-label="Advanced section" hidden></select>
+          <select id="advanced-section" aria-label="Settings section" hidden></select>
           <div id="advanced-body"></div>
         </section>
         <section id="guide-view" class="view" hidden aria-labelledby="guide-title"></section>
@@ -430,6 +440,14 @@
     <script src="ui/adv-trace.js"></script>
     <script src="ui/adv-sandbox.js"></script>
     <script src="ui/adv-appearance.js"></script>
+    <script src="ui/factory-model.js"></script>
+    <script src="ui/factory-canvas.js"></script>
+    <script src="ui/factory-inspector.js"></script>
+    <script src="ui/factory-floor.js"></script>
+    <script src="ui/factory-run.js"></script>
+    <script src="ui/factory-wizard.js"></script>
+    <script src="ui/view-factory.js"></script>
+    <script src="ui/adv-plugins.js"></script>
     <script src="ui/palette.js"></script>
     <script src="ui/compat.js"></script>
     <script src="ui/boot.js"></script>

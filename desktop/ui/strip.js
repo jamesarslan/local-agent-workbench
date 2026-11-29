@@ -204,7 +204,7 @@
           let text = "";
           if (label === "Port in use") text = "Port " + live.port + " is used by another program, so the local model cannot start.";
           else if (label === "Unexpected model") text = "A different local model is serving than the one this folder selects.";
-          else if (!start.hidden && !modelChosen()) text = "Choose a model in Advanced → Model library first.";
+          else if (!start.hidden && !modelChosen()) text = "Choose a model in Settings → Model library first.";
           if (!start.hidden && !modelChosen()) start.setAttribute("aria-disabled", "true");
           else if (!start.dataset.pending && !AW.jobs.find("server")) start.removeAttribute("aria-disabled");
           note.hidden = !text;
@@ -370,7 +370,7 @@
     const list = el("dl", { class: "keys-list" });
     const row = (label, ...keys) => list.append(el("dt", { text: label }), el("dd", null, keys));
     row("Next region / previous region", kbd("F6"), " / ", kbd("Shift", "F6"));
-    row("Launch · Overview · Project setup · Connections · Machines · Advanced", kbd(mod, "1"), " … ", kbd(mod, "6"));
+    row("Launch · Overview · Factory · Project setup · Connections · Machines · Settings", kbd(mod, "1"), " … ", kbd(mod, "7"));
     row("Project switcher", kbd(mod, "O"));
     row("Go to Launch", kbd(mod, "L"));
     row("Launch with the current choices", kbd(mod, "Enter"));

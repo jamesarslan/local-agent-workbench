@@ -547,6 +547,7 @@ class PlanTests(unittest.TestCase):
         self.assertIn("-UseBasicParsing", argv[-1])
         self.assertIn(tooling.OMP_SOURCE + ".ps1", argv[-1])
         self.assertNotIn("-Ref", plan("OMP", "Update", WINDOWS)["argv"][-1])
+        self.assertEqual(plan("OMP", "Update", WINDOWS._replace(tools=WINDOWS.tools | {"omp"})), dict(kind="run", argv=["omp", "update"]))
         posix = plan("OMP", "Install", MAC_BARE)["argv"]
         self.assertEqual(posix[:2], ["sh", "-ec"])
         self.assertIn("--binary --ref v19.1.0", posix[2])

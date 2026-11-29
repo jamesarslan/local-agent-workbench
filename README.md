@@ -150,14 +150,14 @@ Plain files: `.agent-workbench/profiles.json` (agent, model source, connection a
 
 ## Guides
 
-- [Getting started](docs/getting-started.md): the setup guide.
+- [Getting started](docs/getting-started.md): setup guide.
 - [Model sources](docs/model-sources.md): local models, running servers, SSH machines, hosted APIs.
 - [Project setup](docs/project-setup.md): instructions, skills, MCP servers, starter kits.
 - [Sessions and terminals](docs/sessions.md): terminals, sessions, sandbox.
 - [Troubleshooting](docs/troubleshooting.md): Doctor and uninstalling.
 - [Security and your data](docs/security-and-data.md): where data and keys live.
 - [Reference](docs/reference.md): commands, variables, engines, ports.
-- [Security policy](SECURITY.md), [Measurements](MEASUREMENTS.md), [Contributing](CONTRIBUTING.md).
+- [Examples](docs/examples.md), [Security policy](SECURITY.md), [Measurements](MEASUREMENTS.md), [Contributing](CONTRIBUTING.md).
 
 ## Command line
 

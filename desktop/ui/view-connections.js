@@ -474,7 +474,7 @@
         AW.ui.toast("Copied.");
       },
     });
-    const library = AW.ui.button("Choose or download a model in Advanced → Model library", { kind: "link", onClick: () => AW.router.go("models", { returnTo: "accounts" }) });
+    const library = AW.ui.button("Choose or download a model in Settings → Model library", { kind: "link", onClick: () => AW.router.go("models", { returnTo: "accounts" }) });
     const works = worksBlock(null);
     body.append(head.el, note, taskHost, el("div", { class: "accounts-block" }, presetField.el, info, el("div", { class: "actions" }, copy, library)), works.el, footer(null, { provider: LOCAL }));
     let task = null;
@@ -514,7 +514,7 @@
       let words = "";
       if (state.port) words = "Port " + live.port + " is used by another program, so the local model cannot start.";
       else if (state.unexpected) words = "A different local model is serving than the one this folder selects.";
-      else if (!start.hidden && !chosen) words = "Choose a model in Advanced → Model library first.";
+      else if (!start.hidden && !chosen) words = "Choose a model in Settings → Model library first.";
       note.hidden = !words;
       if (note.textContent !== words) note.textContent = words;
       if (!start.hidden && !chosen) start.setAttribute("aria-disabled", "true");

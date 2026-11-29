@@ -131,7 +131,7 @@ These steps were not run for 0.5.0 in the finished desktop window. The pieces be
 
 The **Setup guide** opens on the first start. It has five steps in the sidebar: This computer, Model, Agent, Project and Ready. A step you cannot open yet says which step to finish first.
 
-Every step can be left. On a first run the guide shows **Skip setup**, which takes you to **Launch** and lists there what is still missing. Later the same place shows **Close guide** and keeps your choices. To open the guide again, choose **Setup guide** at the bottom of the sidebar (it reads **Continue setup** until the first run is finished or skipped), or **Open setup guide** in **Advanced → Setup**.
+Every step can be left. On a first run the guide shows **Skip setup**, which takes you to **Launch** and lists there what is still missing. Later the same place shows **Close guide** and keeps your choices. To open the guide again, choose **Setup guide** at the bottom of the sidebar (it reads **Continue setup** until the first run is finished or skipped), or **Open setup guide** in **Settings → Setup**.
 
 ### This computer
 
@@ -230,6 +230,6 @@ To switch folders, choose the folder name at the top of the window, or press Ctr
 
 ## If something fails
 
-Open **Advanced → Setup** and choose **Run Doctor**, or run `workbench doctor` in a terminal. Each row says what it checked and, when something is wrong, one sentence on how to fix it. [Troubleshooting](troubleshooting.md) has a section for every check and for the messages you can meet when a model, an agent or a machine does not start.
+Open **Settings → Setup** and choose **Run Doctor**, or run `workbench doctor` in a terminal. Each row says what it checked and, when something is wrong, one sentence on how to fix it. [Troubleshooting](troubleshooting.md) has a section for every check and for the messages you can meet when a model, an agent or a machine does not start.
 
 Product names belong to their owners. Agent Workbench is not affiliated with or endorsed by them.

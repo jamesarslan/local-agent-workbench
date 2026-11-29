@@ -8,7 +8,7 @@ For 0.5.0, `workbench doctor` was run from installed kits on Windows 11 and Fedo
 
 Doctor checks this computer and gives one sentence for each problem it finds, saying what to do.
 
-- In the app: **Advanced → Setup**, then **Run Doctor**. Where a fix is a command, **Copy** copies it.
+- In the app: **Settings → Setup**, then **Run Doctor**. Where a fix is a command, **Copy** copies it.
 - After a script install: `workbench doctor`.
 - From a kit folder: `sh workbench.sh cli.py doctor` on Linux and macOS, `Run.cmd cli.py doctor` on Windows.
 
@@ -188,13 +188,13 @@ Workbench talks to the local model and local servers on `127.0.0.1`. A proxy tha
 
 These are the messages of the local model, with what to do. The model server writes its output to `serve.log` in the data folder; Workbench hides the local key when it shows lines from it.
 
-- "Choose a model in Agent Workbench first." (command line) or "Select a model file in the library." Choose a model in the setup guide or in **Advanced → Model library**.
+- "Choose a model in Agent Workbench first." (command line) or "Select a model file in the library." Choose a model in the setup guide or in **Settings → Model library**.
 - "Port 10532 already has a listener; stop that program, attach to it as a connection, or set WORKBENCH_PORT to a free port and restart Agent Workbench." **Launch** offers to attach the server on that port.
 - "The model server exited while loading (…); open … serve.log for the full log." The engine stopped; the last log line is in the brackets. A model too large for the memory, or a file the engine cannot read, are the usual causes. Choose a smaller model or context.
 - "The model was not ready after … seconds and was stopped; choose a smaller model or context, or set a longer start_timeout in … settings.json, then start again."
 - "The model server is running but not answering; press Stop server, then start it again." Choose **Stop** in the status bar, then start again.
 - "Stop the active model before changing its serving settings." Another model, or the same model with other settings, is serving. The status bar then reads "A different model is serving"; choose **Use it** to switch this folder to the running model, or stop it first.
-- "The engine at … could not be started (…); reinstall it: …" or "The llama.cpp engine is not installed: …" Install the engine again in **Advanced → Setup**.
+- "The engine at … could not be started (…); reinstall it: …" or "The llama.cpp engine is not installed: …" Install the engine again in **Settings → Setup**.
 - On a Mac: "Choose a Metal-compatible GGUF with llama.cpp, or attach a running endpoint." Strata, vLLM and Flash preset do not run on macOS.
 - A download that stopped: "The download was cancelled. The part already downloaded is kept." Choose **Resume download**. A file that does not match its pinned SHA-256 is not used.
 
@@ -271,9 +271,9 @@ When a tunnel is down, **Before you launch** says "The SSH tunnel to … is down
 | --- | --- |
 | `serve.log` | Output of the local model server |
 | `engine.log` | Output of the Strata and Flash preset engines |
-| `setup.log` | Output of installs from **Advanced → Setup**; **Open setup log** opens it |
+| `setup.log` | Output of installs from **Settings → Setup**; **Open setup log** opens it |
 | `bridge.log` | Start-up lines and errors of the backend, not the requests themselves; private to your account, and moved to `bridge.log.1` when it passes 1 MiB |
-| `traces/` | Recorded traces from **Advanced → Trace**, which can contain your project's content |
+| `traces/` | Recorded traces from **Settings → Trace**, which can contain your project's content |
 
 [Security and your data](security-and-data.md#where-workbench-keeps-data) lists every file and folder and where the data folder is on each system.
 
@@ -322,7 +322,7 @@ Check each of these; they are outside the app and data folders.
 - On each SSH machine where you installed the managed model: first **Remove the managed runtime** from **Machines → Pairing and removal**, which deletes `~/.local/share/agent-workbench-node` there; then revoke the Workbench key, which deletes its line from `~/.ssh/authorized_keys` there. If you already removed Workbench, delete that folder and the key line, whose comment starts with `agent-workbench-`, yourself. Remote tmux sessions run on a tmux server named `agent-workbench`; `tmux -L agent-workbench kill-server` ends them.
 - The vLLM environment, if you installed vLLM: `~/.local/share/agent-workbench/vllm` (or `WORKBENCH_VLLM_VENV`) and the link `~/.local/bin/vllm`, on Linux or inside WSL.
 - If you let `install.sh` add the command folder to your `PATH`, the line under `# Added by the Agent Workbench installer` in `~/.zshrc`, `~/.bashrc` or `~/.bash_profile`.
-- Agents and tools that **Advanced → Setup** installed (for example with npm, Homebrew or winget) stay installed; remove them with the same tool.
+- Agents and tools that **Settings → Setup** installed (for example with npm, Homebrew or winget) stay installed; remove them with the same tool.
 
 Files in your project folders are yours, and no uninstall step touches them: `.agent-workbench/`, `AGENTS.md`, a `CLAUDE.md` pointer, skills under `.agents/skills` and `.claude/skills`, and MCP files you exported. Delete them yourself if you no longer want them.
 
@@ -331,7 +331,7 @@ Files in your project folders are yours, and no uninstall step touches them: `.a
 Open an issue at [github.com/jamesarslan/local-agent-workbench/issues](https://github.com/jamesarslan/local-agent-workbench/issues) and attach:
 
 - the Agent Workbench version (0.5.0) and your system: name, version and processor;
-- the Doctor output (`workbench doctor`, or the rows from **Advanced → Setup**);
+- the Doctor output (`workbench doctor`, or the rows from **Settings → Setup**);
 - the steps that lead to the problem, and the message you see.
 
 Never attach API keys, the `api-key.txt` file, session histories or traces that hold private data, or other people's data. Report a security problem privately, as the [security policy](../SECURITY.md#reporting-a-vulnerability) describes, not in an issue.

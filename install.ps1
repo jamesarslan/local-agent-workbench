@@ -230,6 +230,8 @@ function Install-AgentWorkbench {
             $link.WorkingDirectory = $env:USERPROFILE
             $link.WindowStyle = 7
             $link.Description = 'Agent Workbench'
+            $icon = Join-Path $f.App 'desktop\assets\workbench.ico'
+            if (Test-Path -LiteralPath $icon) { $link.IconLocation = "$icon,0" }
             $link.Save()
             $menu = ' or from the Start menu (Agent Workbench)'
         }

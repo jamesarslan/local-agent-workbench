@@ -56,6 +56,38 @@
 #account-link {
   margin-top: var(--space-3);
 }
+.launch-ctx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.launch-ctx-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-right: var(--space-1);
+}
+.launch-ctx-chip {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-control);
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.launch-ctx-chip:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.launch-ctx-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font-weight: var(--weight-strong);
+}
 
 /* Agent cards */
 .launch-agents {

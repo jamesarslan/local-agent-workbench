@@ -51,19 +51,19 @@ workbench setup_engines.py --backend vulkan
 workbench setup_engines.py --backend cpu
 ```
 
-Install the engine with **Install engine** in **Advanced → Model library**, with **Install** next to llama.cpp / Strata in **Advanced → Setup**, or let the setup guide download it with a model. The **Engine release** setting in **Advanced → Model library** has three channels:
+Install the engine with **Install engine** in **Settings → Model library**, with **Install** next to llama.cpp / Strata in **Settings → Setup**, or let the setup guide download it with a model. The **Engine release** setting in **Settings → Model library** has three channels:
 
 - Tested: the pinned build. Each archive is checked against a SHA-256 value pinned in the repository before it is unpacked.
 - Updated: the newest llama.cpp release, checked against the digest GitHub reports for it at that moment. It is not pinned in the repository and has not been run with Workbench.
 - Unsloth: Unsloth's llama.cpp build, pinned like Tested. It adds the DSpark drafter for Inkling 2 Mini ([below](#inkling-2-mini-with-unsloths-build)).
 
-With the CUDA build on Windows or Linux, engine setup also installs Strata, which runs Strata model packs, when Git is installed; `--no-strata` skips it. vLLM is a separate item in **Advanced → Setup**. Strata and vLLM both need an NVIDIA GPU with a working driver; on a Mac, Workbench serves GGUF models with llama.cpp and Metal. On Windows or Linux, when a Strata Flash Next launch preset already exists, the engine list also offers Flash preset, which starts that preset; Setup does not install it. Custom starts an engine you describe in a JSON manifest ([Reference](reference.md#engines)).
+With the CUDA build on Windows or Linux, engine setup also installs Strata, which runs Strata model packs, when Git is installed; `--no-strata` skips it. vLLM is a separate item in **Settings → Setup**. Strata and vLLM both need an NVIDIA GPU with a working driver; on a Mac, Workbench serves GGUF models with llama.cpp and Metal. On Windows or Linux, when a Strata Flash Next launch preset already exists, the engine list also offers Flash preset, which starts that preset; Setup does not install it. Custom starts an engine you describe in a JSON manifest ([Reference](reference.md#engines)).
 
 ### Inkling 2 Mini with Unsloth's build
 
 Unsloth's llama.cpp build adds DSpark, a small drafter model for Inkling 2 Mini: it proposes the next few tokens and Inkling checks them. The build is opt-in, and Tested stays the default.
 
-1. In **Advanced → Model library**, open **More engine settings** and set **Engine release** to **Unsloth**.
+1. In **Settings → Model library**, open **More engine settings** and set **Engine release** to **Unsloth**.
 2. Choose **Install Unsloth build**, or run `workbench setup_engines.py --unsloth`. Workbench downloads Unsloth's release `b12649-mix-c7059d6` from GitHub, checks it against a SHA-256 value pinned in the repository and unpacks it into `runtime/llama-unsloth-b12649` in the data folder, beside the Tested build. It picks the build as for Tested: Metal on Apple Silicon, the CUDA build that matches the NVIDIA GPU and driver, Vulkan for AMD and Intel GPUs, and CPU otherwise. AMD GPUs get Vulkan because Workbench does not detect the ROCm target that Unsloth's ROCm builds need.
 3. Select an Inkling 2 Mini GGUF in **Weights**, turn on **Speculative decoding** and choose **Download drafter**. It downloads `dspark-Inkling-2-Mini-Q8_0.gguf` (504 MB) from `unsloth/Inkling-2-Mini-GGUF` at a pinned revision, checks its SHA-256 and places it in the model's folder. The Inkling entries in the catalog list it as an optional file, so a model download does not fetch it.
 
@@ -149,20 +149,20 @@ When no catalog model fits, the guide says so and points you to a running server
 
 ### The model library
 
-**Advanced → Model library** holds:
+**Settings → Model library** holds:
 
 - **Recommended for this computer** and the **Catalog**, with a download or use button for each file.
 - **Your model folder**: by default `models` in the data folder. **Browse folders…** points it elsewhere, **Rescan** reads it again, and you can drop a model file onto the panel. **Weights** picks the file the local model loads.
 - **Context**, **Engine**, and under **More engine settings** the **KV cache**, **Engine release** and the toggles **Speculative decoding**, **Vision companion** and **Matched Qwen LoRA**.
 - **Save as a named setup (optional)**: a named setup appears in the model list on **Launch**, and **Create launcher** makes a launcher file that starts it.
 
-**Advanced → Hugging Face** searches Hugging Face for other GGUF models and downloads them into your model folder. Those files have no SHA-256 pinned in the repository; Workbench checks each one against the SHA-256 Hugging Face lists for it, when it lists one.
+**Settings → Hugging Face** searches Hugging Face for other GGUF models and downloads them into your model folder. Those files have no SHA-256 pinned in the repository; Workbench checks each one against the SHA-256 Hugging Face lists for it, when it lists one.
 
 ### Start, stop and the port
 
 The local model starts when you launch an agent with **Local model** as the source, or with **Start** in the status bar (the "Local model" item at the bottom of the window) or on the **Local model** entry in **Connections**. **Stop** ends it. From a terminal: `workbench serve`, `workbench status` and `workbench stop`.
 
-The server listens on `127.0.0.1` port 10532 (set `WORKBENCH_PORT` to change it), serves the model under the ID `local-agent`, and refuses requests without the key Workbench generates in `api-key.txt` in the data folder. **Copy local API key** in **Advanced → Agent settings** copies it if you want to use the model from another program on this computer.
+The server listens on `127.0.0.1` port 10532 (set `WORKBENCH_PORT` to change it), serves the model under the ID `local-agent`, and refuses requests without the key Workbench generates in `api-key.txt` in the data folder. **Copy local API key** in **Settings → Agent settings** copies it if you want to use the model from another program on this computer.
 
 Closing Workbench does not stop the model server. Stop it in the status bar or with `workbench stop`.
 

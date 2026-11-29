@@ -35,7 +35,7 @@ The command uses the settings you saved in the app: the model source, model, age
 
 `doctor` also takes check names and `--active`: `workbench doctor gpu ports --json`, or `workbench doctor automation --active` on a Mac.
 
-The setup ID comes from **Create launcher** in **Advanced → Model library**. It is derived from the name of a saved setup, and the launcher file Workbench writes into the `launchers` folder of the data folder runs `cli.py agent --here --setup-id <id>`. When a launch through such a launcher stops at the consent step, the message ends with the command to use, for example `workbench trust --setup-id <id> --workspace "<folder>"`. When the named setup no longer exists, the command stops with "Saved setup was removed." When no model is chosen, `serve`, `bench` and `agent` with the local model stop with "Choose a model in Agent Workbench first."
+The setup ID comes from **Create launcher** in **Settings → Model library**. It is derived from the name of a saved setup, and the launcher file Workbench writes into the `launchers` folder of the data folder runs `cli.py agent --here --setup-id <id>`. When a launch through such a launcher stops at the consent step, the message ends with the command to use, for example `workbench trust --setup-id <id> --workspace "<folder>"`. When the named setup no longer exists, the command stops with "Saved setup was removed." When no model is chosen, `serve`, `bench` and `agent` with the local model stop with "Choose a model in Agent Workbench first."
 
 Engine setup has its own script:
 
@@ -77,14 +77,14 @@ Agents that Workbench starts receive their key as `WORKBENCH_SESSION_KEY` or in 
 
 ## Engines
 
-The **Engine** setting in **Advanced → Model library**:
+The **Engine** setting in **Settings → Model library**:
 
 | Engine | Systems | What Setup installs | Release channels |
 | --- | --- | --- | --- |
 | Auto | All | Nothing of its own. It picks Strata for a `.strata` file, Flash preset for a Flash Next file, and llama.cpp otherwise | As for the engine it picks |
 | llama.cpp | Windows x64, Linux x64, macOS on Apple Silicon | `llama-server` build b12633 for CUDA, Vulkan, Metal or CPU | Tested (pinned SHA-256), Updated (the newest release, checked against the digest GitHub reports) or Unsloth (Unsloth's build b12649-mix-c7059d6, pinned SHA-256) |
 | Strata | Windows and Linux with an NVIDIA GPU | `strata-inkling` 0.1.65, from its release archive and source at a pinned commit; needs Git | Tested or Updated |
-| vLLM | Linux, or Windows through WSL, with an NVIDIA GPU | vLLM 0.34.0 in its own Python environment (**vLLM** in **Advanced → Setup**). Its version is pinned; its files and dependencies are not digest-checked | Version pin |
+| vLLM | Linux, or Windows through WSL, with an NVIDIA GPU | vLLM 0.34.0 in its own Python environment (**vLLM** in **Settings → Setup**). Its version is pinned; its files and dependencies are not digest-checked | Version pin |
 | Flash preset | Windows and Linux | Nothing. It starts an existing Strata Flash Next launch preset from the reference workstation (`WORKBENCH_FLASH_CONFIG`) | — |
 | Custom | All | Nothing. It starts the program your manifest names | — |
 

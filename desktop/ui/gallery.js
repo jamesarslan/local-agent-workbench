@@ -96,7 +96,7 @@
     ]);
     const side = el("div", { class: "split" });
     ui.tabs(side, [
-      { id: "dev-setup", label: "Setup", render: text("Vertical tabs list the Advanced sections.") },
+      { id: "dev-setup", label: "Setup", render: text("Vertical tabs list the Settings sections.") },
       { id: "dev-library", label: "Model library", render: text("Your model folder.") },
     ], { vertical: true });
     return [host, side];
@@ -137,7 +137,7 @@
       ui.notice("info", "New folder. It starts with the choices you used last: OMP · Ollama · qwen3:8b.", { actions: [{ label: "Use this setup" }], dismissible: true }),
       ui.notice("ok", "The Workbench service is running again.", { dismissible: true }),
       ui.notice("warn", "Some remembered choices no longer exist here: Work Groq. Choose again below."),
-      ui.notice("danger", "Codex could not be installed. Open Advanced → Setup to try again.", { detail: "npm ERR! code EACCES\nnpm ERR! syscall mkdir", actions: [{ label: "Open Advanced → Setup" }], dismissible: true }),
+      ui.notice("danger", "Codex could not be installed. Open Settings → Setup to try again.", { detail: "npm ERR! code EACCES\nnpm ERR! syscall mkdir", actions: [{ label: "Open Settings → Setup" }], dismissible: true }),
       ui.errorNotice({ message: "Agent Workbench did not get an answer within 75 seconds. Try again; if it keeps happening, restart Agent Workbench.", code: "timeout", action: "retry" }, { retry: () => ui.toast("Tried again.") }),
       ui.errorNotice({ message: "The download was cancelled. The partial file is kept.", code: "cancelled" }),
     );
@@ -152,7 +152,7 @@
       items: [
         { id: "model.credential", slot: "model", level: "block", text: "Work Groq needs an API key.", fixes: [{ label: "Save key", run: "dev.none", field: { label: "API key", type: "password" } }, { label: "Get an API key ↗", run: "go.accounts" }] },
         { id: "agent.compat", slot: "agent", level: "block", title: "Codex cannot use Work Groq", text: "Codex needs the Responses API, which Work Groq does not offer; choose OMP, Pi or opencode or another source.", fixes: [{ label: "Use OMP", run: "agent.use", arg: "OMP", primary: true }, { label: "Check Work Groq again", run: "source.refresh" }] },
-        { id: "setup.tool-prereq", slot: "setup", level: "warn", text: "Page crawling needs Docker, which is not installed.", fixes: [{ label: "Open Advanced → Setup", run: "go.setup" }] },
+        { id: "setup.tool-prereq", slot: "setup", level: "warn", text: "Page crawling needs Docker, which is not installed.", fixes: [{ label: "Open Settings → Setup", run: "go.setup" }] },
       ],
     });
     return host;
@@ -165,7 +165,7 @@
       ui.taskRow({ ...base, handle: "dev-1", title: "Downloading Qwen3 8B Q4", started: now - 95000, cancellable: true, state: "running", progress: { message: "Downloading", done: 9.4 * 2 ** 30, total: 23.6 * 2 ** 30, rate: 38 * 2 ** 20 } }).el,
       ui.taskRow({ ...base, handle: "dev-2", title: "Installing on gpu-box", started: now - 252000, cancellable: false, state: "running", progress: null }).el,
       ui.taskRow({ ...base, handle: "dev-3", title: "Starting the local model", started: now - 14000, cancellable: true, state: "running", progress: { message: "Loading the model…", budget: 600 } }).el,
-      ui.taskRow({ ...base, handle: "dev-4", title: "Installing Codex", started: now - 300000, cancellable: false, state: "failed", error: { message: "Codex could not be installed. Open Advanced → Setup to try again." } }).el,
+      ui.taskRow({ ...base, handle: "dev-4", title: "Installing Codex", started: now - 300000, cancellable: false, state: "failed", error: { message: "Codex could not be installed. Open Settings → Setup to try again." } }).el,
       ui.taskRow({ ...base, handle: "dev-5", title: "Installing the engine for local models", started: now - 400000, cancellable: false, state: "done" }).el,
     ];
   }

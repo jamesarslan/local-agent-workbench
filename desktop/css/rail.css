@@ -1,0 +1,49 @@
+/* Rail groups: the "This project" and "This computer" headings between the views in #rail-nav. */
+#rail-nav {
+  margin-top: var(--space-9);
+}
+.nav-group {
+  display: grid;
+  min-width: 0;
+  margin: var(--space-6) 0 var(--space-2);
+  padding: 0 var(--space-5);
+}
+.nav-group-name {
+  white-space: nowrap;
+}
+.nav-group-folder {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-height: 760px) {
+  #rail-nav {
+    margin-top: var(--space-7);
+  }
+  .nav-group {
+    margin-top: var(--space-5);
+  }
+}
+
+@media (max-width: 1030px) {
+  .nav-group {
+    display: block;
+    height: 1px;
+    margin: var(--space-4) var(--space-3);
+    padding: 0;
+    background: var(--border);
+  }
+  .nav-group > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
