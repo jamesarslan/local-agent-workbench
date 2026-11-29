@@ -90,6 +90,15 @@
     titles();
   }
 
+  function paintGroup() {
+    const node = AW.$("nav-group-folder");
+    if (!node) return;
+    const path = AW.project.current();
+    node.hidden = !path;
+    node.textContent = path ? AW.project.name(path) : "";
+    node.title = path;
+  }
+
   function addGallery() {
     if (!AW.router.views().some((view) => view.id === "dev") || AW.$("nav-dev")) return;
     const nav = el("button", { class: "nav", type: "button", id: "nav-dev", data: { route: "dev" } }, AW.ui.icon("more"), el("span", { class: "nav-label", text: "Components" }));
@@ -116,14 +125,16 @@
     });
     AW.store.on(["config", "hardware"], paintMachine);
     AW.store.on("progress", paintGuide);
+    AW.store.on("folder", paintGroup);
     AW.store.on(["config", "exits", "consent", "resolve", "accounts", "forwards"], paintMarks);
     AW.readiness.on(paintMarks);
     paintTheme();
     paintMachine();
     paintGuide();
+    paintGroup();
   });
 
-  const routes = ["launch", "overview", "project", "accounts", "machines", "advanced"];
+  const routes = ["launch", "overview", "factory", "project", "accounts", "machines", "advanced"];
   routes.forEach((route, index) => AW.keys.register({ combo: "mod+" + (index + 1), inTerminal: "mac", run: () => (AW.$("nav-" + route).getAttribute("aria-disabled") === "true" ? false : AW.router.go(route)) }));
   AW.commands.register({ id: "theme.dark", title: "Switch to dark theme", group: "Actions", when: () => AW.theme.get().resolved !== "dark", run: () => AW.theme.set("dark") });
   AW.commands.register({ id: "theme.light", title: "Switch to light theme", group: "Actions", when: () => AW.theme.get().resolved !== "light", run: () => AW.theme.set("light") });

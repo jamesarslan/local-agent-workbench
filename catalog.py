@@ -1494,6 +1494,202 @@ def download(row, folder, vision=False, progress=None, cancel=None):
     return dest / name
 
 
+CHECK_ORDER = ("current", "behind", "changed", "broken", "unreachable")
+FILE_STATE = {
+    "current": "current",
+    "same": "behind",
+    "changed": "changed",
+    "gone": "changed",
+    "missing": "broken",
+    "mismatch": "broken",
+    "unreachable": "unreachable",
+}
+
+
+def _hub_failure(status, repo, revision):
+    where = f"{repo} at revision {revision[:12]}" if revision else repo
+    if status in (401, 403):
+        return (
+            f"Hugging Face refused to list {where}; sign in with the Hugging Face "
+            "CLI if the repository is gated, then check again."
+        )
+    if status == 404:
+        return f"Hugging Face no longer lists {where}, so its catalog entries need a new source."
+    return f"Hugging Face answered with HTTP {status} for {where}; check again in a few minutes."
+
+
+def hub_revision(repo, revision=None, session=None, headers=None):
+    """One revision of a Hugging Face model repository (its head when revision is None):
+    (commit, {path: {bytes, sha256, blob}}, licence)."""
+    path = f"{HUB}/api/models/{repo}"
+    if revision:
+        path += "/revision/" + quote(revision, safe="")
+    web = session if session is not None else requests
+    try:
+        reply = web.get(
+            path, params={"blobs": "true"}, headers=dict(headers or {}), timeout=(10, 30)
+        )
+    except requests.RequestException:
+        raise ValueError(
+            f"Hugging Face did not answer for {repo}; check your connection, then check again."
+        ) from None
+    if reply.status_code != 200:
+        raise ValueError(_hub_failure(reply.status_code, repo, revision))
+    unreadable = f"Hugging Face sent an answer for {repo} that Workbench cannot read; check again later."
+    try:
+        data = reply.json()
+    except ValueError:
+        raise ValueError(unreadable) from None
+    siblings = data.get("siblings") if isinstance(data, dict) else None
+    commit = data.get("sha") if isinstance(data, dict) else None
+    if not _match(REVISION, commit) or not isinstance(siblings, list):
+        raise ValueError(unreadable)
+    files = {}
+    for sibling in siblings:
+        name = sibling.get("rfilename") if isinstance(sibling, dict) else None
+        if not isinstance(name, str):
+            raise ValueError(unreadable)
+        lfs = sibling.get("lfs") if isinstance(sibling.get("lfs"), dict) else {}
+        digest = lfs.get("sha256")
+        size = sibling.get("size")
+        files[name] = dict(
+            bytes=size if _int(size, 0) else None,
+            sha256=digest.lower() if isinstance(digest, str) and digest else None,
+            blob=sibling.get("blobId") if isinstance(sibling.get("blobId"), str) else None,
+        )
+    card = data.get("cardData") if isinstance(data.get("cardData"), dict) else {}
+    licence = card.get("license") if isinstance(card.get("license"), str) else ""
+    return commit, files, licence
+
+
+def _same_file(old, new):
+    if old["bytes"] != new["bytes"]:
+        return False
+    if old["sha256"] and new["sha256"]:
+        return old["sha256"] == new["sha256"]
+    return bool(old["blob"]) and old["blob"] == new["blob"]
+
+
+def _file_state(file, pinned, head_commit, head):
+    """(state, head listing, what the pinned listing confirmed) for one catalog file."""
+    listed = pinned.get(file["path"])
+    if listed is None:
+        return "missing", None, ""
+    if listed["bytes"] != file["bytes"] or (
+        file["sha256"] and listed["sha256"] not in (None, file["sha256"])
+    ):
+        return "mismatch", None, ""
+    checked = "sha256" if file["sha256"] and listed["sha256"] else "size"
+    if head_commit == file["revision"]:
+        return "current", listed, checked
+    now = head.get(file["path"])
+    if now is None:
+        return "gone", None, checked
+    return ("same" if _same_file(listed, now) else "changed"), now, checked
+
+
+def check_catalog(data=None, session=None, headers=None):
+    """Compare every pinned catalog file with its pinned revision and the repository head
+    on Hugging Face; returns a report and the revision bumps that keep every file the same."""
+    if data is None:
+        try:
+            data = json.loads(CATALOG_FILE.read_text(encoding="utf8"))
+        except (OSError, ValueError) as error:
+            raise ValueError(DAMAGED) from error
+    parse_catalog(data, ROOT)
+    headers = _hub_headers() if headers is None else headers
+    listings, heads, rows, bumps = {}, {}, [], []
+
+    def listing(repo, revision):
+        key = (repo, revision)
+        if key not in listings:
+            try:
+                listings[key] = hub_revision(repo, revision, session, headers)
+            except ValueError as error:
+                listings[key] = error
+        return listings[key]
+
+    for model in data["models"]:
+        files, problems, pins = [], [], {}
+        for file in model["files"]:
+            row = dict(
+                path=file["path"],
+                repo=file.get("repo", model["repo"]),
+                revision=file.get("revision", model["revision"]),
+                bytes=file["bytes"],
+                sha256=file.get("sha256"),
+            )
+            pinned, latest = listing(row["repo"], row["revision"]), listing(row["repo"], None)
+            failed = next((x for x in (pinned, latest) if isinstance(x, ValueError)), None)
+            if failed:
+                row.update(state="unreachable", head=None, checked="")
+                problems.append(str(failed))
+            else:
+                heads[row["repo"]] = latest
+                state, now, checked = _file_state(row, pinned[1], latest[0], latest[1])
+                row.update(state=state, head=latest[0], checked=checked)
+                if now is not None and state == "changed":
+                    row.update(head_bytes=now["bytes"], head_sha256=now["sha256"])
+            files.append(row)
+            owner = file["path"] if "repo" in file else None
+            pins.setdefault(owner, []).append(row)
+        worst = max((FILE_STATE[f["state"]] for f in files), key=CHECK_ORDER.index)
+        head = heads.get(model["repo"])
+        rows.append(
+            dict(
+                id=model["id"],
+                label=model["label"],
+                repo=model["repo"],
+                revision=model["revision"],
+                state=worst,
+                licence=model["licence"],
+                hub_licence=head[2] if head else "",
+                files=files,
+                message=problems[0] if problems else "",
+            )
+        )
+        for owner, members in pins.items():
+            if all(member["state"] == "same" for member in members):
+                bumps.append(
+                    dict(
+                        model=model["id"],
+                        file=owner,
+                        repo=members[0]["repo"],
+                        old=members[0]["revision"],
+                        new=members[0]["head"],
+                    )
+                )
+    summary = {state: sum(row["state"] == state for row in rows) for state in CHECK_ORDER}
+    return dict(
+        checked_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        catalog_updated=data.get("updated", ""),
+        summary=summary,
+        models=rows,
+        bumps=bumps,
+    )
+
+
+def apply_bumps(data, bumps, today=None):
+    """A copy of the catalog data with the given revision bumps applied."""
+    result = copy.deepcopy(data)
+    models = {model["id"]: model for model in result["models"]}
+    moved = False
+    for bump in bumps:
+        model = models.get(bump["model"])
+        if model is None:
+            continue
+        if bump["file"] is None:
+            if model["revision"] == bump["old"]:
+                model["revision"], moved = bump["new"], True
+            continue
+        for file in model["files"]:
+            if file["path"] == bump["file"] and file.get("revision") == bump["old"]:
+                file["revision"], moved = bump["new"], True
+    if moved:
+        result["updated"] = today or time.strftime("%Y-%m-%d", time.gmtime())
+    return result
+
+
 def _catalog_view():
     import runtime
 
@@ -1538,3 +1734,43 @@ def dispatch(action, payload, progress=None, cancel=None):
     if action == "model-download-cancel":
         return cancel_download(str(payload.get("id", "")))
     raise ValueError("Unknown model action.")
+
+
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Check the model catalog against Hugging Face; nothing is downloaded."
+    )
+    parser.add_argument("action", choices=["check"])
+    parser.add_argument(
+        "--write",
+        type=Path,
+        help="Write a copy of the catalog with the revision bumps that keep every file the same.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        data = json.loads(CATALOG_FILE.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        raise SystemExit(DAMAGED) from None
+    try:
+        report = check_catalog(data)
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    print(json.dumps(report, indent=2))
+    if args.write:
+        try:
+            args.write.write_text(
+                json.dumps(apply_bumps(data, report["bumps"]), indent=2) + "\n",
+                encoding="utf8",
+            )
+        except OSError:
+            raise SystemExit(
+                f"The catalog copy could not be written to {args.write}; choose a file path you can write to."
+            ) from None
+    summary = report["summary"]
+    return 1 if summary["changed"] + summary["broken"] + summary["unreachable"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

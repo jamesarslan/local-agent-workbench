@@ -8,7 +8,7 @@
   const AW = window.AW;
   const el = AW.el;
   const ui = AW.ui;
-  const ORDER = ["Setup", "Model library", "Agent settings", "Hugging Face", "Benchmarks", "Trace", "Sandbox", "Appearance"];
+  const ORDER = ["Setup", "Model library", "Agent settings", "Plugins", "Hugging Face", "Benchmarks", "Trace", "Sandbox", "Appearance"];
   const INFO_MS = 5000;
 
   const renders = new Map();
@@ -186,14 +186,14 @@
     select.removeAttribute("aria-label");
     body.setAttribute("role", "tabpanel");
     body.classList.add("adv-body");
-    const list = el("div", { class: "tabs vertical adv-list", role: "tablist", attrs: { "aria-orientation": "vertical", "aria-label": "Advanced sections" } });
+    const list = el("div", { class: "tabs vertical adv-list", role: "tablist", attrs: { "aria-orientation": "vertical", "aria-label": "Settings sections" } });
     list.addEventListener("keydown", onListKey);
     select.addEventListener("change", () => choose(select.value));
     const pick = el("div", { class: "field adv-pick" }, el("label", { class: "field-label", for: "advanced-section", text: "Section" }), select);
     root.replaceChildren(
-      el("h1", { class: "title", id: "advanced-title", tabindex: -1, text: "Advanced" }),
-      el("p", { class: "lede", text: "Tools, the model library, agent settings and test runs." }),
-      el("div", { class: "adv-layout" }, el("nav", { class: "adv-nav", attrs: { "aria-label": "Advanced sections" } }, list), el("div", { class: "adv-main" }, pick, body)),
+      el("h1", { class: "title", id: "advanced-title", tabindex: -1, text: "Settings" }),
+      el("p", { class: "lede", text: "Tools, the model library, agent settings, plugins and test runs on this computer." }),
+      el("div", { class: "adv-layout" }, el("nav", { class: "adv-nav", attrs: { "aria-label": "Settings sections" } }, list), el("div", { class: "adv-main" }, pick, body)),
     );
     parts = { list, select, body };
     syncList();
@@ -261,7 +261,7 @@
   };
 
   AW.router.register("advanced", {
-    title: "Advanced",
+    title: "Settings",
     mount,
     async show(params) {
       const asked = params && known(params.section) ? params.section : null;
@@ -287,7 +287,7 @@
   AW.commands.provide(() =>
     names().map((name) => ({
       id: "advanced." + slug(name),
-      title: "Advanced: " + name,
+      title: "Settings: " + name,
       group: "Go to",
       keywords: "advanced settings " + name.toLowerCase(),
       run: () => AW.router.go("advanced", { section: name }),

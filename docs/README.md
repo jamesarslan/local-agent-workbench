@@ -9,6 +9,7 @@ These guides explain how to install Agent Workbench, pick a model and a coding a
 - [Troubleshooting](troubleshooting.md): Doctor with one section per check, the messages you can meet when a model, an agent or a machine does not start, and how to uninstall.
 - [Security and your data](security-and-data.md): what runs with your account, where Workbench keeps data and keys, and what it trusts.
 - [Reference](reference.md): every command-line verb and flag, every environment variable, the engines and the ports.
+- [Examples](examples.md): projects built with Agent Workbench, local models and Software Factory.
 
 Also in the repository:
 

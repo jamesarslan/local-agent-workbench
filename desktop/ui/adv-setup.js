@@ -245,7 +245,7 @@
 
     async function load() {
       const fresh = AW.state.tools && typeof AW.state.tools === "object" && AW.store.age("tools") < TOOLS_FRESH_MS && !AW.store.error("tools");
-      const versions = loadClis(false);
+      const versions = loadClis(true);
       if (!AW.state.engine || AW.store.age("engine") > TOOLS_FRESH_MS) AW.store.refresh("engine").catch(() => {});
       if (fresh) paintAll(ctx);
       else {

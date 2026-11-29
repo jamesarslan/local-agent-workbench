@@ -514,6 +514,8 @@ def plan(name, action, host):
             )
         return run(["sh", str(ROOT / "setup-vllm.sh")] + (["--update"] if update else []))
     if name == "OMP":
+        if update and have("omp"):
+            return run(["omp", "update"])
         if host.system == "windows":
             ref = "" if update else " -Ref " + OMP_REF
             return run(

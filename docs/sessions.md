@@ -162,13 +162,13 @@ Then choose one of:
 
 These steps were not run for 0.5.0.
 
-**Advanced → Trace** runs OMP on one task in the folder chosen on **Launch** and records each step: the tools it calls, their results and its answer. With **Allow file edits** off, OMP can read and search the folder but not change it. **Run trace** starts it and **Cancel trace** stops it. Traces are kept in the `traces` folder of the data folder and can contain your project's content.
+**Settings → Trace** runs OMP on one task in the folder chosen on **Launch** and records each step: the tools it calls, their results and its answer. With **Allow file edits** off, OMP can read and search the folder but not change it. **Run trace** starts it and **Cancel trace** stops it. Traces are kept in the `traces` folder of the data folder and can contain your project's content.
 
 ## Isolated workspaces
 
 These steps were not run for 0.5.0.
 
-**Advanced → Sandbox** runs OMP inside a Docker container instead of on your computer:
+**Settings → Sandbox** runs OMP inside a Docker container instead of on your computer:
 
 1. Install Docker if Doctor reports it missing.
 2. Choose **Local model** as the source on **Launch**; the sandbox talks to the local model on this computer.

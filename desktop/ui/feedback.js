@@ -140,7 +140,7 @@
       actions = again;
     } else if (error.code === "bridge-failed") actions = [...again, { label: "Copy log path", run: copyLogPath }, showLogButton()];
     else if (error.action === "retry") actions = again;
-    else if (error.action === "setup") actions = [{ label: "Open Advanced → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool }) }];
+    else if (error.action === "setup") actions = [{ label: "Open Settings → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool }) }];
     else if (error.action === "doctor") actions = [{ label: "Run Doctor", run: () => AW.router.go("doctor") }];
     else if (error.action === "log")
       actions = tool ? [{ label: "Open setup log", run: () => AW.request("studio-setup-log") }] : [showLogButton(), { label: "Copy log path", run: copyLogPath }];

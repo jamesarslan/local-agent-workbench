@@ -304,11 +304,11 @@ Page crawling refuses addresses on this computer and on private networks before 
 
 When Blender is on, **Reference images** chooses how an image you paste reaches a model: **Automatic image reader**, **Selected model only**, **OpenRouter Pareto for image analysis** (OpenRouter connections only) or **I verified image support on this model**. Images sent to a hosted model are billed by that provider.
 
-**Extra MCP manifest** in **Advanced → Agent settings** adds the servers of one JSON file of yours to the ones Workbench sends.
+**Extra MCP manifest** in **Settings → Agent settings** adds the servers of one JSON file of yours to the ones Workbench sends.
 
 ## Measuring tool cost
 
-**Advanced → Benchmarks** measures your own setup on this computer.
+**Settings → Benchmarks** measures your own setup on this computer.
 
 - **Measure selected plugins** starts the MCP servers switched on in **Launch**, lists their tools and counts how many input tokens their descriptions add, using the running local model. The result is shown and not stored.
 - **Benchmark running model** checks whether the running local model still picks the right tool as more tools are offered. The newest result is stored as `latest-tool-load.json` in the data folder. Until you run it, the panel shows the reference measurement that ships with Workbench, and says so.

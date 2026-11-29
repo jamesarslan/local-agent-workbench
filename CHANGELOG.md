@@ -4,9 +4,20 @@ All notable changes to Agent Workbench are listed here. Versions follow semantic
 
 ## [Unreleased]
 
+### Added
+
+- Software Factory: full-width node-graph **Canvas editor**, 15 built-in templates in **Setup wizard**, dedicated animated **2.5D Floor** watcher with live, demo-patrol and replay modes, **Live runs** monitor, untrusted-input quarantine, deterministic security gates, multi-agent councils, SHA-256 diff-bound human approval gates, and a background watcher supporting manual, folder, schedule, loopback webhook, Slack, IMAP email and GitHub triggers.
+- **Settings → Plugins** and built-in native stdio MCP plugins (`workbench-browser` for local CDP DOM snapshots and screenshots, `workbench-voice` for allowlisted voice calls, `workbench-workboard` for SQLite work leases, and `workbench-notify` for desktop/sound notifications), plus passphrase-encrypted connection export and import (`scrypt` + `AES-256-GCM`).
+- GitHub OAuth sign-in via `gh` (`Connect with GitHub OAuth`) and per-folder multi-account switching directly in **Project setup → MCP tools** and **Settings → Plugins**.
+- Inline context-window quick-tuning presets (`8K` to `256K`) on **Launch** and **Settings → Model library**.
+- Custom multi-resolution Windows app icon (`desktop/assets/workbench.ico`) wired into Electron and `install.ps1`, plus the [Examples](docs/examples.md) guide.
+
 ### Fixed
 
 - `install.ps1` no longer replaces or removes a Start menu shortcut that belongs to another Agent Workbench install of the same user, for example when a second copy is installed with `WORKBENCH_INSTALL_DIR` and uninstalled again.
+- Embedded terminal dock no longer jitters during tab switches or dock resizing.
+- **Settings → Setup** runs `omp update` natively when OMP is installed and refreshes externally updated CLI versions immediately.
+- Launching via `pythonw.exe` on Windows now resolves sibling `python.exe` for the desktop bridge stdio pipes.
 
 ## [0.5.0] - 2026-11-23
 

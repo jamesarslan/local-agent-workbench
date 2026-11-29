@@ -24,10 +24,13 @@
   let listingFor = "";
   let plugins = null;
   let pluginsError = null;
+  let intAccounts = null;
+  let intFor = "";
   let consentFor = "";
   const listTicket = AW.ticket();
   const consentTicket = AW.ticket();
   const pluginTicket = AW.ticket();
+  const intTicket = AW.ticket();
 
   const pluginNames = () => String(AW.form.get().plugins || "").split(",").map((name) => name.trim()).filter(Boolean);
 
@@ -745,13 +748,120 @@
       el("p", { class: "project-caption", text: "Registered commands run with your account when a session uses them." }),
     );
 
-    panel.append(consent, warnings, launchPanel, serverPanel, filesPanel, pluginPanel);
-    parts = { consent, warnings, launchTitle, delivery, ownRows, saveRow, saveState, save, projectRows, projectErrors, projectLaunch, launchEmpty, serverCount, serverNotices, serverRows, serverActions, exportButton, filesTitle, fileRows, pluginCount, pluginRows, pluginErrors };
+    const intCount = el("span", { class: "panel-count" });
+    const intRows = el("div", { class: "project-tools" });
+    const intErrors = el("div", { class: "project-notices" });
+    const intPanel = el(
+      "section",
+      { class: "panel project-panel", attrs: { "aria-label": "Plugin accounts for this folder" } },
+      el("div", { class: "panel-head" }, el("h2", { class: "panel-title", text: "Plugin accounts · enabled for this folder" }), intCount),
+      intRows,
+      intErrors,
+      el(
+        "div",
+        { class: "actions project-panel-actions" },
+        AW.ui.button("Manage accounts in Settings → Plugins", { onClick: () => AW.advanced.open("Plugins") }),
+      ),
+      el("p", { class: "project-caption", text: "Switch saved plugin accounts (such as multiple Slack or GitHub connections) on or off for this project folder." }),
+    );
+
+    panel.append(consent, warnings, launchPanel, intPanel, serverPanel, filesPanel, pluginPanel);
+    parts = { consent, warnings, launchTitle, delivery, ownRows, saveRow, saveState, save, projectRows, projectErrors, projectLaunch, launchEmpty, intCount, intRows, intErrors, serverCount, serverNotices, serverRows, serverActions, exportButton, filesTitle, fileRows, pluginCount, pluginRows, pluginErrors };
     AW.form.on(() => {
       if (parts && ctx.resolve) paintLaunch();
     });
     AW.store.on(["folder"], () => parts && ctx.resolve && paintLaunch());
     loadPlugins();
+  }
+
+  function paintIntegrations() {
+    if (!parts || !parts.intRows) return;
+    const rows = Array.isArray(intAccounts) ? intAccounts : [];
+    const activeCount = rows.filter((a) => a && a.project_on).length;
+    parts.intCount.textContent = rows.length ? activeCount + " / " + rows.length + " on" : "";
+    if (!rows.length) {
+      P.swap(parts.intRows, [el("p", { class: "project-caption", text: "No saved plugin accounts yet. Add Slack, GitHub, Browser, Voice or Work Board accounts in Settings → Plugins." })]);
+      return;
+    }
+    const byService = new Map();
+    for (const acct of rows) {
+      const key = acct.service || "other";
+      if (!byService.has(key)) byService.set(key, []);
+      byService.get(key).push(acct);
+    }
+    const items = [];
+    for (const acct of rows) {
+      const siblings = byService.get(acct.service || "other") || [];
+      const on = Boolean(acct.project_on);
+      const missing = Array.isArray(acct.missing) && acct.missing.length ? "Missing: " + acct.missing.join(", ") : "";
+      const switchBtn =
+        siblings.length > 1 && !on
+          ? AW.ui.button("Switch active", {
+              small: true,
+              onClick: async () => {
+                AW.ui.clearError(parts.intErrors);
+                try {
+                  await AW.request("integration-toggle", { id: acct.id, project: ctx.workspace, on: true, exclusive: true });
+                  AW.ui.toast("Switched " + (acct.service_label || acct.service) + " to " + acct.label + " for this folder.", { kind: "ok" });
+                  await loadIntegrations(true);
+                  await P.refresh();
+                } catch (thrown) {
+                  AW.ui.showError(parts.intErrors, thrown);
+                }
+              },
+            })
+          : null;
+      items.push(
+        toolRow({
+          name: acct.name,
+          label: acct.name + " (" + (acct.service_label || acct.service) + ")",
+          origin: acct.read_only ? "read-only" : "read/write",
+          transport: siblings.length > 1 ? siblings.length + " accounts" : "",
+          status: missing ? "skipped" : on ? "sent" : "off",
+          summary: acct.runs || "",
+          reason: missing,
+          control: el(
+            "span",
+            { class: "actions" },
+            switchBtn,
+            switchFor(acct.name + " for this folder", on, async (nextOn, input) => {
+              input.disabled = true;
+              AW.ui.clearError(parts.intErrors);
+              try {
+                await AW.request("integration-toggle", { id: acct.id, project: ctx.workspace, on: nextOn });
+                await loadIntegrations(true);
+                await P.refresh();
+              } catch (thrown) {
+                input.checked = !nextOn;
+                AW.ui.showError(parts.intErrors, thrown);
+              } finally {
+                input.disabled = false;
+              }
+            }),
+          ),
+        }),
+      );
+    }
+    P.swap(parts.intRows, items);
+  }
+
+  async function loadIntegrations(force) {
+    if (!ctx.workspace) return;
+    if (!force && intAccounts && intFor === ctx.workspace) {
+      paintIntegrations();
+      return;
+    }
+    const mine = intTicket.next();
+    intFor = ctx.workspace;
+    try {
+      const res = await AW.request("integration-list", { project: ctx.workspace });
+      if (!intTicket.current(mine)) return;
+      intAccounts = Array.isArray(res && res.accounts) ? res.accounts : [];
+      paintIntegrations();
+    } catch (thrown) {
+      if (!intTicket.current(mine)) return;
+      AW.ui.showError(parts.intErrors, thrown);
+    }
   }
 
   P.tab({
@@ -764,7 +874,10 @@
       ctx = next;
       if (!parts || !ctx.workspace) return;
       paint();
-      if (next.fresh || moved) loadListing(true);
+      if (next.fresh || moved) {
+        loadListing(true);
+        loadIntegrations(true);
+      }
       if (!next.loading) loadConsent(true);
     },
   });

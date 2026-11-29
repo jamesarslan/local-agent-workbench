@@ -14,6 +14,14 @@ const { createClient, normalise } = require("./bridge-client.cjs");
 
 const page = pathToFileURL(path.join(__dirname, "index.html")).href;
 const root = path.dirname(__dirname);
+const appIcon = path.join(
+  __dirname,
+  "assets",
+  process.platform === "win32" ? "workbench.ico" : "workbench.png",
+);
+if (process.platform === "win32") {
+  app.setAppUserModelId("com.agentworkbench.desktop");
+}
 // Same rule as runtime.DATA, so bridge.log sits beside the other state.
 const data =
   process.env.WORKBENCH_DATA === undefined
@@ -172,6 +180,7 @@ else {
       minHeight: 590,
       backgroundColor: "#0c0c0e",
       title: "Agent Workbench",
+      icon: fs.existsSync(appIcon) ? appIcon : undefined,
       autoHideMenuBar: true,
       webPreferences: {
         contextIsolation: true,

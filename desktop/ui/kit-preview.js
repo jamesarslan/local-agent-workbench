@@ -146,8 +146,8 @@
     function requirement(program, missing) {
       const name = PROGRAMS[program] || program;
       if (!missing) return line("Needs " + name + " · installed");
-      if (!opts.links) return style(line("Needs " + name + ", which was not found. You can install it later in Advanced → Setup."), { color: "var(--warn-text)" });
-      const link = ui.button("Install in Advanced → Setup", { kind: "link", onClick: () => AW.fix.run("go.setup", name) });
+      if (!opts.links) return style(line("Needs " + name + ", which was not found. You can install it later in Settings → Setup."), { color: "var(--warn-text)" });
+      const link = ui.button("Install in Settings → Setup", { kind: "link", onClick: () => AW.fix.run("go.setup", name) });
       style(link, { fontSize: "var(--text-sm)" });
       const row = el("div", { class: "actions" }, style(line("Needs " + name + " · not installed"), { color: "var(--warn-text)" }), link);
       style(row, { gap: "var(--space-2) var(--space-4)" });

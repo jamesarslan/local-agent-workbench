@@ -170,6 +170,57 @@
     AW.$("launch-machine").hidden = !(row && row.host);
   }
 
+  const QUICK_CONTEXTS = [8192, 16384, 32768, 65536, 131072];
+  function ensureLocalContextBar() {
+    if (parts.ctxBar) return parts.ctxBar;
+    const label = el("span", { class: "launch-ctx-label", text: "Context:" });
+    const buttons = QUICK_CONTEXTS.map((tokens) => {
+      const btn = el("button", {
+        type: "button",
+        class: "launch-ctx-chip",
+        text: AW.fmt.context(tokens),
+        attrs: { "aria-pressed": "false" },
+        on: {
+          async click() {
+            const c = config();
+            const cur = (c.current && typeof c.current === "object" ? c.current : {}) || {};
+            const form = AW.form.get();
+            const spec = form.preset && c.presets ? c.presets[form.preset] || cur : cur;
+            try {
+              const payload = {
+                model: spec.model || cur.model || "",
+                engine: spec.engine || cur.engine || "",
+                context: tokens,
+                kv: tokens >= 65536 ? "fp8" : spec.kv || cur.kv || "auto",
+              };
+              if (form.preset) payload.name = form.preset;
+              await AW.request("studio-save", payload);
+              await AW.store.refresh("config", { force: true });
+              const live = AW.state.live || {};
+              const extra = live.label === "Serving" ? " Restart the local server to apply." : "";
+              AW.ui.toast("Local context set to " + AW.fmt.context(tokens) + "." + extra, { kind: "ok" });
+            } catch (thrown) {
+              AW.ui.toast(AW.asError(thrown).message, { kind: "danger" });
+            }
+          },
+        },
+      });
+      return { tokens, btn };
+    });
+    const more = AW.ui.button("Tune…", { kind: "link", onClick: () => AW.router.go("models", { returnTo: "launch" }) });
+    const bar = el("div", { class: "launch-ctx-bar" }, label, ...buttons.map((b) => b.btn), more);
+    AW.$("local-field").append(bar);
+    parts.ctxBar = { bar, buttons };
+    return parts.ctxBar;
+  }
+
+  function paintLocalContext(spec) {
+    const holder = ensureLocalContextBar();
+    const cur = Number(spec && spec.context) || 0;
+    holder.bar.hidden = !spec || !spec.model;
+    for (const item of holder.buttons) item.btn.setAttribute("aria-pressed", String(cur === item.tokens));
+  }
+
   function paintModel(form) {
     const c = config();
     const provider = AW.form.provider();
@@ -186,6 +237,7 @@
       const file = AW.fmt.folder(spec.model);
       const context = AW.fmt.context(spec.context);
       AW.$("preset-info").textContent = file ? [file, spec.engine, context && context + " context"].filter(Boolean).join(" · ") : "No local model is chosen yet.";
+      paintLocalContext(spec, form);
       return;
     }
     parts.remoteLabel.textContent = native ? "Model (optional)" : "Model";

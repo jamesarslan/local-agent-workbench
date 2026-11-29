@@ -137,6 +137,7 @@ OPENCODE_FILES = (
     ".opencode/opencode.json",
     ".opencode/opencode.jsonc",
 )
+OPENCODE_FOLDERS = ("agent", "agents", "command", "commands", "plugin", "plugins")
 SCAN = (
     (PROJECT_FILE, "mcp", HARNESSES, "project"),
     (".mcp.json", "mcp", ("Claude Code", "OMP"), "file"),
@@ -152,6 +153,7 @@ SCAN = (
     (".claude/settings.local.json", "settings", ("Claude Code",), "runs"),
     (".codex/config.toml", "settings", ("Codex", "OMP"), "file"),
     *((name, "settings", ("opencode", "OMP"), "file") for name in OPENCODE_FILES),
+    *((f".opencode/{name}", "code", ("opencode",), "folder") for name in OPENCODE_FOLDERS),
     (".gemini/settings.json", "mcp", ("OMP",), "file"),
     (".cursor/mcp.json", "mcp", ("OMP",), "file"),
     (".vscode/mcp.json", "mcp", ("OMP",), "file"),
@@ -986,7 +988,11 @@ def before_launch(s, harness=None):
 def _json_entry(server, dialect, ref):
     typed = {} if dialect == "pi" else {"type": server["transport"]}
     if server["transport"] == "stdio":
-        env = server["env"] | {key: ref(key) for key in server["env_from"]}
+        env = (
+            server["env"]
+            | {key: ref(key) for key in server["env_from"]}
+            | {key: ref(name) for key, name in server.get("env_ref", {}).items()}
+        )
         return (
             typed
             | {"command": server["command"]}
@@ -1065,6 +1071,18 @@ def _codex_pairs(server, env, count):
                 key in RESERVED_ENV
                 or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
                 or os.environ.get(key, value) != value
+                or env.get(key, value) != value
+            ):
+                return [], {}, clash.format(_clean_text(key, 64))
+            more[key] = value
+            if key not in passed:
+                passed.append(key)
+        # Codex cannot rename a variable, so a Plugins secret travels under the server's own name.
+        for key in sorted(server.get("env_ref", {})):
+            value = env.get(server["env_ref"][key], "")
+            if (
+                key in RESERVED_ENV
+                or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
                 or env.get(key, value) != value
             ):
                 return [], {}, clash.format(_clean_text(key, 64))
@@ -1220,6 +1238,20 @@ def _own_servers(s):
     )
 
 
+def _integration_rows(root, harness, taken, resolve, strict):
+    """(rows, warnings) for the Plugins accounts switched on for this folder; secrets are read only with resolve."""
+    try:
+        import integrations
+    except ImportError:
+        return [], []
+    try:
+        return integrations.rows(root, harness, taken, resolve=resolve), []
+    except ValueError as error:
+        if strict:
+            raise
+        return [], [str(error)]
+
+
 def _gather(s, harness, native, strict):
     """Every MCP candidate for a session with its status; nothing is written."""
     rows, warnings = [], []
@@ -1253,9 +1285,12 @@ def _gather(s, harness, native, strict):
     blanket = _blanket(harness, native)
     root = _folder(s)
     if root is not None:
-        rows += _project_rows(
-            root, harness, {row["server"]["name"] for row in rows}, deliver=not blanket
-        )
+        taken = {row["server"]["name"] for row in rows}
+        added, problem = _integration_rows(root, harness, taken, strict and not blanket, strict)
+        warnings += problem
+        rows += added
+        taken |= {row["server"]["name"] for row in added if row["status"] == "sent"}
+        rows += _project_rows(root, harness, taken, deliver=not blanket)
     sent = [row["server"] for row in rows if row["status"] == "sent"]
     if blanket:
         refused = {
@@ -1347,9 +1382,11 @@ def omp_entries(s, taken):
     root = _folder(s)
     if root is None:
         return {}
-    rows = _project_rows(root, "OMP", set(taken))
+    added, _ = _integration_rows(root, "OMP", set(taken), False, False)
+    sent = [row["server"] for row in added if row["status"] == "sent"]
+    rows = _project_rows(root, "OMP", set(taken) | {server["name"] for server in sent})
     return render_mcp_json(
-        [row["server"] for row in rows if row["status"] == "sent"], "omp"
+        sent + [row["server"] for row in rows if row["status"] == "sent"], "omp"
     )[0]
 
 

@@ -87,7 +87,7 @@
     if (!checks.Docker) {
       panel.body.prepend(
         ui.notice("warn", "Docker is not installed on this computer, so the sandbox cannot start.", {
-          actions: [{ label: "Open Advanced → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool: "Docker" }) }],
+          actions: [{ label: "Open Settings → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool: "Docker" }) }],
         }),
       );
     }

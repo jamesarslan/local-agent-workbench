@@ -72,6 +72,8 @@ ROUTES = (
     ("model-", "catalog"),
     ("onboarding-", "onboarding"),
     ("run-", "run_log"),
+    ("factory-", "factory"),
+    ("integration-", "integrations"),
 )
 PLUGIN_AREA = frozenset(("plugin-describe", "plugin-remove", "plugin-update"))
 INLINE = frozenset(
@@ -488,9 +490,13 @@ def dispatch(action, payload, progress=None, cancel=None):
     if area == "project_setup" and not payload.get("cli_version") and payload.get("harness"):
         payload = {**payload, "cli_version": installed_version(payload["harness"])}
     if area != "desktop_bridge":
+        if action in ("studio-setup", "studio-check"):
+            CLI_VERSIONS.clear()
         value = supply(
             area_dispatch(area), action, payload, progress=progress, cancel=cancel
         )
+        if action in ("studio-setup", "studio-check"):
+            CLI_VERSIONS.clear()
         if action == "term-open" and payload.get("kind") == "agent":
             remember(payload.get("workspace"), payload)
         return value
@@ -896,6 +902,22 @@ def isolate_stdin():
     return reader
 
 
+def stop_watcher(wait=1.5):
+    """End the factory trigger watcher with the app; it only runs while Agent Workbench is open."""
+    try:
+        record = json.loads((DATA / "factory" / "watch.json").read_text(encoding="utf8"))
+    except (OSError, ValueError, RecursionError):
+        return
+    if not isinstance(record, dict) or not record.get("token"):
+        return
+    try:
+        import factory_engine
+
+        factory_engine.watch_stop(wait=wait)
+    except Exception:
+        traceback.print_exc()
+
+
 def shutdown(code=0):
     close = getattr(sys.modules.get("project_terminal"), "close_sessions", None)
     if close:
@@ -903,6 +925,7 @@ def shutdown(code=0):
             close()
         except Exception:
             traceback.print_exc()
+    stop_watcher()
     for stream in (OUT, sys.stderr):
         try:
             stream.flush()

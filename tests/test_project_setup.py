@@ -466,6 +466,15 @@ class ConsentTest(SetupCase):
         self.put(".omp/hooks/lib/util.ts", "changed")
         self.assertNotEqual(setup.consent_status(self.work)["digest"], before)
 
+    def test_opencode_agent_command_and_plugin_folders_need_consent(self):
+        for rel in (".opencode/plugin/hook.ts", ".opencode/agents/build.md", ".opencode/command/ship.md"):
+            self.put(rel, "x")
+        found = self.rows(setup.consent_status(self.work, "opencode")["items"])
+        for rel in (".opencode/plugin", ".opencode/agents", ".opencode/command"):
+            self.assertEqual((found[rel]["kind"], found[rel]["detail"]), ("code", "1 file that this agent runs."), rel)
+        self.assertTrue(setup.consent_status(self.work, "opencode")["needed"])
+        self.assertFalse(setup.consent_status(self.work, "Codex")["needed"])
+
     def test_consent_detail_never_hides_hosts_or_variables(self):
         host = "mcp.github.com." + "a" * 60 + "." + "b" * 40 + ".evil.example"
         servers = {f"a{n}": PLAYWRIGHT for n in range(8)}

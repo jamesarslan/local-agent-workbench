@@ -400,7 +400,35 @@
 
       const engine = select("adv-engine", engines.map((name) => [name, name]), engines.includes(config.engine) ? config.engine : engines[0]);
       const context = el("input", { type: "number", id: "adv-context", value: String(config.context ?? 32768), attrs: { min: "1024", max: "1048576", step: "1024", inputmode: "numeric" } });
+      const CONTEXT_PRESETS = [8192, 16384, 32768, 65536, 131072, 262144];
+      const ctxBar = el("div", { class: "launch-ctx-bar" });
+      const ctxButtons = CONTEXT_PRESETS.map((tokens) => {
+        const btn = el("button", {
+          type: "button",
+          class: "launch-ctx-chip",
+          text: AW.fmt.context(tokens),
+          attrs: { "aria-pressed": String(Number(context.value) === tokens) },
+          on: {
+            click() {
+              context.value = String(tokens);
+              context.dispatchEvent(new Event("input", { bubbles: true }));
+            },
+          },
+        });
+        return { tokens, btn };
+      });
+      ctxBar.append(...ctxButtons.map((item) => item.btn));
+      const ctxHint = el("small", { class: "hint" });
+      const paintContextChips = () => {
+        const cur = Number(context.value) || 0;
+        for (const item of ctxButtons) item.btn.setAttribute("aria-pressed", String(cur === item.tokens));
+        const kvNote = cur >= 65536 ? " · 8-bit KV cache recommended for long context" : "";
+        ctxHint.textContent = cur >= 1024 ? AW.fmt.context(cur) + " tokens" + kvNote : "Tokens the model keeps in view.";
+      };
+      context.addEventListener("input", paintContextChips);
+      paintContextChips();
       const contextField = ui.field("Context", context, { hint: "Tokens the model keeps in view." });
+      contextField.el.append(ctxBar, ctxHint);
       const engineField = ui.field("Engine", engine);
       const pair = el("div", { class: "actions" }, engineField.el, contextField.el);
       pair.style.alignItems = "start";

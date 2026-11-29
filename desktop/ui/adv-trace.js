@@ -218,7 +218,7 @@
     if (!checks.OMP)
       runPanel.body.append(
         ui.notice("warn", "OMP is not installed on this computer, so a trace cannot run.", {
-          actions: [{ label: "Open Advanced → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool: "OMP" }) }],
+          actions: [{ label: "Open Settings → Setup", run: () => AW.router.go("advanced", { section: "Setup", tool: "OMP" }) }],
         }),
       );
     runPanel.body.append(target, taskField.el, edits.el, el("div", { class: "actions adv-save" }, runButton, cancel), runErrors);

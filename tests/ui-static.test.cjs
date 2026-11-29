@@ -34,7 +34,7 @@ const KEPT_IDS = [
 ];
 const NEW_IDS = [
   "rail", "main", "header", "view", "notices", "toasts", "live-status", "live-alert", "status-strip", "boot-screen", "boot-failed",
-  "nav-overview", "nav-guide", "machine-label", "command-open", "launch-target", "launch-quick",
+  "nav-overview", "nav-factory", "nav-group-project", "nav-group-computer", "nav-group-folder", "nav-guide", "machine-label", "command-open", "launch-target", "launch-quick",
   "strip-model", "strip-sessions", "strip-tasks", "strip-service", "strip-keys", "project-list",
   "overview-view", "guide-view", "guide-steps", "launch-project", "source-health", "model-context", "agent-cards", "launch-readiness",
   "launch-needs", "launch-needs-dock", "where-dock", "where-window", "save-state", "launch-recent", "term-tabs", "term-run", "dock-resize", "session-agent",
@@ -45,7 +45,8 @@ const SCRIPT_ORDER = [
   "gallery", "launch", "view-launch", "view-overview", "guide", "guide-model", "guide-steps", "plan-review", "consent", "kit-preview", "view-project",
   "project-instructions", "project-skills", "project-mcp", "project-kit", "project-profiles", "project-runs", "source-forms", "attach", "model-picker", "view-connections",
   "view-machines", "tools", "model-install", "view-advanced", "adv-setup", "adv-models", "adv-agent", "adv-hub", "adv-bench", "adv-trace", "adv-sandbox",
-  "adv-appearance", "palette", "compat", "boot",
+  "adv-appearance", "factory-model", "factory-canvas", "factory-inspector", "factory-floor", "factory-run", "factory-wizard", "view-factory",
+  "adv-plugins", "palette", "compat", "boot",
 ];
 
 test("no HTML-string sink or code evaluation under desktop/ui", () => {

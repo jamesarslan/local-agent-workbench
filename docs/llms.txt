@@ -1,12 +1,14 @@
 # Agent Workbench
 
-> Free, MIT-licensed desktop app (Electron + Python) created by James Arslan. Pick where your model runs and which coding agent you use, remembered per project folder, with no account and no telemetry.
+> Free, MIT-licensed desktop app (Electron + Python) created by James Arslan. Pick where your model runs and which coding agent you use, remembered per project folder, and automate repeatable engineering loops with Software Factory, native MCP plugins and SHA-256-bound human approval — with no account and no telemetry.
 
-Version 0.5.0. Runs on Linux x64, Windows x64 and macOS on Apple Silicon (preview).
+Version 0.5.0 (plus Software Factory and Native Plugins on main). Runs on Linux x64, Windows x64 and macOS on Apple Silicon (preview).
 
 ## What Agent Workbench does
 - Launches six coding-agent CLIs from one desktop app: OMP, Claude Code, Codex, opencode, Pi and Hermes. Each agent is offered only where the selected model source speaks the API that agent needs.
-- Connects to local, remote and hosted model sources: managed local llama.cpp (CUDA, Vulkan, Metal, CPU, SHA-256 pinned), Strata on NVIDIA, running Ollama, LM Studio, vLLM and llama.cpp servers, Linux or Windows GPU boxes over plain SSH, and hosted APIs (OpenAI, Anthropic, OpenRouter, Gemini, Groq, DeepSeek and more).
+- Connects to local, remote and hosted model sources: managed local llama.cpp (CUDA, Vulkan, Metal, CPU, SHA-256 pinned), Unsloth's llama.cpp + DSpark drafter, Strata on NVIDIA, running Ollama, LM Studio, vLLM and llama.cpp servers, Linux or Windows GPU boxes over plain SSH, and hosted APIs (OpenAI, Anthropic, OpenRouter, Gemini, Groq, DeepSeek and more), with inline context-window quick tuning (`8K` to `256K`).
+- Software Factory: build repeatable multi-step engineering pipelines with an n8n-style full-width Canvas editor, 15 built-in templates in Setup wizard, an animated 2.5D Factory Floor watcher, untrusted-input quarantine, deterministic security gates, multi-agent councils, and SHA-256 diff-bound human approval gates across manual, folder, schedule, loopback webhook, Slack, IMAP email and GitHub triggers.
+- Native MCP Plugins and Settings -> Plugins: built-in local stdio MCP servers for headless CDP browser control (`workbench-browser` with compact DOM snapshots and screenshots), voice calls (`workbench-voice`), work-item lease board (`workbench-workboard`), and sound/desktop notifications (`workbench-notify`), plus GitHub OAuth sign-in via `gh`, per-folder multi-account switching, and passphrase-encrypted connection backup (`scrypt` + `AES-256-GCM`).
 - Keeps folder settings in plain, committable files (`.agent-workbench/profiles.json` and `project.json`, with no keys or machine paths), beside `AGENTS.md`, skills and MCP servers.
 - Ships eight MIT starter kits (General software, Web front end, Python and data, 3D scenes and assets, Research and writing, DevOps and infrastructure, Game development including Roblox Studio MCP, and Blank) with a review step before writing files.
 - Keeps API keys in the operating system credential vault, sends no telemetry, and verifies downloads against `SHA256SUMS`.
@@ -19,14 +21,16 @@ Version 0.5.0. Runs on Linux x64, Windows x64 and macOS on Apple Silicon (previe
 - [Landing page](https://jamesarslan.github.io/local-agent-workbench/): overview, install commands, screenshots, verification status and FAQ
 - [Getting started](https://jamesarslan.github.io/local-agent-workbench/getting-started.md): setup guide
 - [Model sources](https://jamesarslan.github.io/local-agent-workbench/model-sources.md): local models, running servers, SSH GPU machines and hosted APIs
-- [Project setup](https://jamesarslan.github.io/local-agent-workbench/project-setup.md): instructions, skills, MCP servers and starter kits
+- [Project setup](https://jamesarslan.github.io/local-agent-workbench/project-setup.md): instructions, skills, MCP servers, per-folder plugin accounts and starter kits
 - [Sessions and terminals](https://jamesarslan.github.io/local-agent-workbench/sessions.md): terminals, sessions, run summaries and Docker sandbox
+- [Examples](https://jamesarslan.github.io/local-agent-workbench/examples.md): real projects built locally with Agent Workbench, Qwen 3.8 + LoRA + MTP, OMP and Software Factory (including WeatherStar 4000 showcase: https://github.com/jamesarslan/weatherstar-4000-showcase)
 - [Security and your data](https://jamesarslan.github.io/local-agent-workbench/security-and-data.md): where data and keys live
 - [Reference](https://jamesarslan.github.io/local-agent-workbench/reference.md): commands, environment variables, engines and ports
 - [Troubleshooting](https://jamesarslan.github.io/local-agent-workbench/troubleshooting.md): Doctor checks and uninstalling
 
 ## Repository & Verification
 - [GitHub repository](https://github.com/jamesarslan/local-agent-workbench)
+- [WeatherStar 4000 local build & Software Factory showcase](https://github.com/jamesarslan/weatherstar-4000-showcase)
 - [Releases & SHA256SUMS](https://github.com/jamesarslan/local-agent-workbench/releases)
 - [Security policy](https://github.com/jamesarslan/local-agent-workbench/blob/main/SECURITY.md)
 - [Measurements](https://github.com/jamesarslan/local-agent-workbench/blob/main/MEASUREMENTS.md)

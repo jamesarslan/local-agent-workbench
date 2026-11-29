@@ -7,7 +7,7 @@
   const RECENT_MAX = 5;
   const SUGGESTED_MAX = 5;
   const GROUPS = ["Actions", "Projects", "Connections", "Sessions", "Go to"];
-  const ROUTES = ["launch", "overview", "project", "accounts", "machines", "advanced"];
+  const ROUTES = ["launch", "overview", "factory", "project", "accounts", "machines", "advanced"];
   const TABS = [
     ["instructions", "Instructions", "go to agents.md claude.md instruction file"],
     ["skills", "Skills", "go to skill.md"],

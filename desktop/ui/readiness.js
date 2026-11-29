@@ -250,7 +250,7 @@
         if (form[need.key] && Object.hasOwn(tools, need.tool) && !tools[need.tool])
           add({
             id: "setup.tool-prereq", slot: "setup", level: "warn", text: need.text,
-            fixes: [{ label: "Open Advanced → Setup", run: "go.setup", arg: need.tool }, { label: "Turn it off", run: "tool.off", arg: need.key }],
+            fixes: [{ label: "Open Settings → Setup", run: "go.setup", arg: need.tool }, { label: "Turn it off", run: "tool.off", arg: need.key }],
           });
     const skipped = list(resolve && resolve.mcp && resolve.mcp.launch).filter((row) => row && row.status === "skipped");
     if (skipped.length) {
