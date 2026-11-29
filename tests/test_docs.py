@@ -21,11 +21,11 @@ NOTES = "docs/launch-posts.md"
 # Files written by later documentation packages: a link to one of them may point ahead until it exists.
 PENDING = {"CHANGELOG.md", *GUIDE_FILES}
 
-IMAGES = ("guide-computer", "guide-model", "launch", "project-setup", "overview", "attach", "terminal", "run-summary", "recent-runs", "folder-default", "settings-places", "machines")
+IMAGES = ("guide-computer", "guide-model", "launch", "project-setup", "overview", "attach", "terminal", "run-summary", "recent-runs", "folder-default", "settings-places", "machines", "factory-canvas", "factory-floor")
 IMAGE_FILES = {f"docs/images/{name}{theme}.png" for name in IMAGES for theme in ("", "-dark")}
 OLD_IMAGES = ("launcher.png", "launcher-light.png", "workbench.png", "project-launch.png", "project-terminal.png", "ssh-machine.png")
 IMAGE_BUDGET = 400 * 1024
-PAGE_BUDGET = 80 * 1024
+PAGE_BUDGET = 96 * 1024
 
 CHECKS = {
     "unit-tests": "Unit tests",
@@ -64,7 +64,7 @@ CHECKS = {
 MAC_GATE = ("unit-tests", "desktop-smoke", "ci", "install-script", "install-manual", "first-start", "engine-install", "model-serve", "agent-window", "terminal-dock", "doctor")
 PLATFORM_NAMES = {"linux": "Linux", "macos": "macOS", "windows": "Windows"}
 
-SECTIONS = ["install", "folders", "how", "features", "kits", "runs", "portable", "tested", "status", "privacy", "fit", "faq"]
+SECTIONS = ["install", "folders", "how", "features", "factory", "kits", "runs", "portable", "tested", "status", "privacy", "fit", "faq"]
 HEADINGS = [
     ("h1", "Pick where your model runs and which coding agent you use, remembered per project folder."),
     ("h2", "Install"),
@@ -86,6 +86,9 @@ HEADINGS = [
     ("h3", "Inkling 2 Mini with Unsloth's build"),
     ("h3", "Roblox Studio in the Game development kit"),
     ("h3", "Claude Code and Codex on local Qwen models"),
+    ("h2", "Software Factory and native plugins"),
+    ("h3", "Canvas editor and 15 built-in templates"),
+    ("h3", "2.5D Factory Floor watcher"),
     ("h2", "Starter kits"),
     ("h3", "General software"),
     ("h3", "Web front end"),

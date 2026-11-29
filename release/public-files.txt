@@ -131,6 +131,10 @@ docs/examples.md
 docs/getting-started.md
 docs/images/attach-dark.png
 docs/images/attach.png
+docs/images/factory-canvas-dark.png
+docs/images/factory-canvas.png
+docs/images/factory-floor-dark.png
+docs/images/factory-floor.png
 docs/images/folder-default-dark.png
 docs/images/folder-default.png
 docs/images/guide-computer-dark.png
