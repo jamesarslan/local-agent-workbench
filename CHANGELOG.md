@@ -2,6 +2,26 @@
 
 All notable changes to Agent Workbench are listed here. Versions follow semantic versioning.
 
+## [0.6.1] - 2026-12-01
+
+### Added
+
+- `runtime.read_text` helper with bounded Windows sharing-violation retries, plus cross-platform unit tests covering Windows atomic replace and read retries.
+
+### Fixed
+
+- On Windows, `runtime.write_private` retries `os.replace` on `PermissionError` and WinError 5/32 sharing violations with a bounded backoff (~1.5 s total) while keeping temporary-file cleanup, preventing intermittent failures in detached Software Factory runs when the UI or another process reads `run.json` concurrently.
+- `runtime.load` and `factory_engine._read_run` retry transient Windows sharing errors on reads via `runtime.read_text`.
+- `tests/test_project_terminal.py` patches `time.monotonic` in `test_snapshot_holds_incomplete_sync_frame_and_trailing_escape` so the 50 ms escape-hold check is deterministic on slow Windows runners.
+
+### Known issues
+
+- macOS is a preview. These macOS checks have not passed yet: an install from a published release, a browser download with the Gatekeeper dialog, the first start of the desktop runtime, an agent in a native terminal window, and Doctor.
+- No checks were recorded in `docs/verification.json` for 0.6.1. The tested-configurations table lists what was run for 0.5.0; the Software Factory, the 2.5D Floor watcher and the native MCP plugins are covered by the unit tests and hosted CI only.
+- The kits are not code-signed or notarised.
+
+What was run for this release: see [Tested configurations](README.md#tested-configurations).
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

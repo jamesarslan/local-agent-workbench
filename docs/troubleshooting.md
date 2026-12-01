@@ -330,7 +330,7 @@ Files in your project folders are yours, and no uninstall step touches them: `.a
 
 Open an issue at [github.com/jamesarslan/local-agent-workbench/issues](https://github.com/jamesarslan/local-agent-workbench/issues) and attach:
 
-- the Agent Workbench version (0.6.0) and your system: name, version and processor;
+- the Agent Workbench version (0.6.1) and your system: name, version and processor;
 - the Doctor output (`workbench doctor`, or the rows from **Settings → Setup**);
 - the steps that lead to the problem, and the message you see.
 
