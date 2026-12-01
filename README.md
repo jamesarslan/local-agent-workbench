@@ -2,7 +2,7 @@
 
 Agent Workbench is a desktop app that lets you pick where a model runs (on this computer, on a GPU machine over SSH, in an Ollama or LM Studio server you run, or at a hosted API) and which coding-agent CLI to use for a project folder, and keeps that choice with the folder's instructions, skills and MCP tools.
 
-Version 0.6.0 · MIT licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
+Version 0.6.1 · MIT licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
 
 ## Is this for you?
 
@@ -25,11 +25,11 @@ The downloads are not code-signed or notarised; check the SHA-256 first.
 
 Kits: `agent-workbench-windows-x64.zip`, `agent-workbench-linux-x64.tar.gz`, `agent-workbench-macos-arm64.tar.gz` (preview) and `agent-workbench-source.tar.gz` for your own Python, each listed in `SHA256SUMS`.
 
-[Download 0.6.0](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.0). The install scripts check `SHA256SUMS`, install for your user without sudo or administrator rights, and add a `workbench` command; `--uninstall` (`-Uninstall` on Windows) removes the app and keeps your data.
+[Download 0.6.1](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.1). The install scripts check `SHA256SUMS`, install for your user without sudo or administrator rights, and add a `workbench` command; `--uninstall` (`-Uninstall` on Windows) removes the app and keeps your data.
 
 ### Windows
 
-Status for 0.6.0: some checks were run on Windows. The tested-configurations table says which.
+Status for 0.6.1: some checks were run on Windows. The tested-configurations table says which.
 
 In PowerShell:
 
@@ -57,7 +57,7 @@ Then double-click `Launch Workbench.cmd` in `Agent-Workbench`. If Windows shows 
 
 ### Linux
 
-Status for 0.6.0: some checks were run on Linux. The tested-configurations table says which.
+Status for 0.6.1: some checks were run on Linux. The tested-configurations table says which.
 
 ```sh
 curl -fsSL https://github.com/jamesarslan/local-agent-workbench/releases/latest/download/install.sh | sh
@@ -85,7 +85,7 @@ Later starts: `sh Agent-Workbench/workbench.sh`.
 
 ### macOS (preview)
 
-Status for 0.6.0: preview. The macOS checks listed in the README have not all passed. Intel Macs are not supported.
+Status for 0.6.1: preview. The macOS checks listed in the README have not all passed. Intel Macs are not supported.
 
 ```sh
 curl -fsSL https://github.com/jamesarslan/local-agent-workbench/releases/latest/download/install.sh | sh

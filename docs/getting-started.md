@@ -52,7 +52,7 @@ The script downloads the kit for your system and `SHA256SUMS`, stops unless they
 
 When `~/.local/bin` is not on your `PATH` and your shell is zsh or bash, the script asks before it adds one line to your shell profile; otherwise it prints the line for you to add. On macOS it also removes the download mark (quarantine) from the files it unpacks. On Linux, run `sh ~/.local/lib/agent-workbench/setup-linux.sh` once: it lists the desktop libraries it needs and asks before it uses sudo. Then start the app with `workbench`.
 
-By hand on Linux: download `agent-workbench-linux-x64.tar.gz` and `SHA256SUMS` from the [0.6.0 release](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.0), then in the folder that holds them:
+By hand on Linux: download `agent-workbench-linux-x64.tar.gz` and `SHA256SUMS` from the [0.6.1 release](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.1), then in the folder that holds them:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
@@ -102,7 +102,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 The script downloads the Windows kit and `SHA256SUMS`, stops unless they match, installs under `%LOCALAPPDATA%\Agent Workbench` without administrator rights (the app in `app`, your data in `data`), adds a `workbench` command and a Start menu entry, and puts the command folder first in your user `PATH`.
 
-By hand: download `agent-workbench-windows-x64.zip` and `SHA256SUMS` from the [0.6.0 release](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.0). In PowerShell, in the folder that holds them, print the hash and compare it with the line for that file in `SHA256SUMS`, then unblock and extract the archive:
+By hand: download `agent-workbench-windows-x64.zip` and `SHA256SUMS` from the [0.6.1 release](https://github.com/jamesarslan/local-agent-workbench/releases/tag/v0.6.1). In PowerShell, in the folder that holds them, print the hash and compare it with the line for that file in `SHA256SUMS`, then unblock and extract the archive:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 agent-workbench-windows-x64.zip
