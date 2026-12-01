@@ -95,6 +95,6 @@ Publication is a manual step. Nothing in this list runs automatically.
 2. Set `repo` and `site` in `docs/site.json` to the final repository and run `python -m unittest tests.test_docs`. Change the name everywhere the failures list.
 3. Recompute the status sentences and the tested-configurations table from `docs/verification.json`.
 4. In the public repository: turn on private vulnerability reporting, turn on Pages from `main` and `/docs`, turn on release immutability, and import `.github/main-ruleset.json` after the three `test (...)` checks have each reported once on a pull request.
-5. Push the tag `v0.5.0`. The `Release kits` workflow builds the four archives, `SHA256SUMS`, `install.sh` and `install.ps1` into a draft release. Check the files, paste the `SHA256SUMS` content and the `CHANGELOG.md` entry into the release notes, and publish the draft.
+5. Push the tag `v0.6.0`. The `Release kits` workflow builds the four archives, `SHA256SUMS`, `install.sh` and `install.ps1` into a draft release. Check the files, paste the `SHA256SUMS` content and the `CHANGELOG.md` entry into the release notes, and publish the draft.
 6. Open the Pages address and every link on it once. Re-open the pages of the other projects the landing page names and check that what it says about them still holds.
 7. Set the release date in `CHANGELOG.md`.
