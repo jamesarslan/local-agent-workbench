@@ -12,6 +12,11 @@ All notable changes to Agent Workbench are listed here. Versions follow semantic
 - Inline context-window quick-tuning presets (`8K` to `256K`) on **Launch** and **Settings → Model library**.
 - Custom multi-resolution Windows app icon (`desktop/assets/workbench.ico`) wired into Electron and `install.ps1`, plus the [Examples](docs/examples.md) guide.
 
+### Changed
+
+- The desktop window runs Electron 45.5.0 instead of 45.4.1. `desktop_app.py` pins the SHA-256 of each archive from the electron npm package's `checksums.json`, which matches `SHASUMS256.txt` of the Electron release.
+- `requirements.lock` is rebuilt by `uv pip compile --upgrade` (uv 0.13.9): filelock 4.3.1, huggingface-hub 2.5.0, regex 2026.11.25, httpx 0.29.0, httpcore2 and httpx2 2.17.0, lxml 6.2.1, uvicorn 0.55.0, packaging 26.4 and charset-normalizer 3.5.3.
+
 ### Fixed
 
 - `install.ps1` no longer replaces or removes a Start menu shortcut that belongs to another Agent Workbench install of the same user, for example when a second copy is installed with `WORKBENCH_INSTALL_DIR` and uninstalled again.

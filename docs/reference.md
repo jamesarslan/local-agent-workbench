@@ -158,7 +158,7 @@ Agent Workbench is MIT-licensed ([LICENSE](../LICENSE)). The programs it install
 - Agents: [OMP](https://github.com/can1357/oh-my-pi), [Pi](https://github.com/earendil-works/pi), [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://github.com/openai/codex), [Hermes Agent](https://github.com/NousResearch/hermes-agent), [opencode](https://github.com/anomalyco/opencode).
 - Engines: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Strata](https://github.com/Niko1221/Strata), [vLLM](https://github.com/vllm-project/vllm).
 - Tools: [Firecrawl](https://github.com/firecrawl/firecrawl) (the adapted Compose file is under AGPL-3.0, see [LICENSE-Firecrawl](../LICENSE-Firecrawl)), [DDGS](https://github.com/deedy5/ddgs) for web search, [Windows-MCP](https://github.com/CursorTouch/Windows-MCP), and the Blender MCP server and add-on.
-- The desktop window: [Electron](https://github.com/electron/electron) 45.4.1, downloaded on first start, and xterm.js with its fit addon, bundled with their MIT notices in `desktop/vendor/xterm`.
+- The desktop window: [Electron](https://github.com/electron/electron) 45.5.0, downloaded on first start, and xterm.js with its fit addon, bundled with their MIT notices in `desktop/vendor/xterm`.
 - Models keep the licences listed in [Model sources](model-sources.md#recommended-models); starter-kit MCP servers keep the licences listed in [Project setup](project-setup.md#kit-mcp-servers).
 
 Product names belong to their owners. Agent Workbench is not affiliated with or endorsed by them.
