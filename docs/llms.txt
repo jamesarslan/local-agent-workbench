@@ -2,7 +2,7 @@
 
 > Free, MIT-licensed desktop app (Electron + Python) created by James Arslan. Pick where your model runs and which coding agent you use, remembered per project folder, and automate repeatable engineering loops with Software Factory, native MCP plugins and SHA-256-bound human approval — with no account and no telemetry.
 
-Version 0.5.0 (plus Software Factory and Native Plugins on main). Runs on Linux x64, Windows x64 and macOS on Apple Silicon (preview).
+Version 0.6.0. Runs on Linux x64, Windows x64 and macOS on Apple Silicon (preview).
 
 ## What Agent Workbench does
 - Launches six coding-agent CLIs from one desktop app: OMP, Claude Code, Codex, opencode, Pi and Hermes. Each agent is offered only where the selected model source speaks the API that agent needs.

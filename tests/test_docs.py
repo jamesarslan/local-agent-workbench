@@ -606,7 +606,7 @@ class RecordTests(unittest.TestCase):
     def test_site_file(self):
         data = site()
         self.assertEqual(set(data), {"version", "tag", "repo", "branch", "site"}, msg="docs/site.json must hold exactly version, tag, repo, branch and site.")
-        self.assertEqual(data["version"], "0.5.0", msg="docs/site.json version must be 0.5.0.")
+        self.assertEqual(data["version"], "0.6.0", msg="docs/site.json version must be 0.6.0.")
         self.assertEqual(data["tag"], "v" + data["version"], msg="docs/site.json tag must be v plus the version.")
         self.assertRegex(data["repo"], r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", msg="docs/site.json repo must be owner/name.")
         self.assertTrue(data["site"].startswith("https://") and data["site"].endswith("/"), msg="docs/site.json site must be an https address ending in /.")

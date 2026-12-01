@@ -2,7 +2,7 @@
 
 All notable changes to Agent Workbench are listed here. Versions follow semantic versioning.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-01
 
 ### Added
 
@@ -12,12 +12,25 @@ All notable changes to Agent Workbench are listed here. Versions follow semantic
 - Inline context-window quick-tuning presets (`8K` to `256K`) on **Launch** and **Settings → Model library**.
 - Custom multi-resolution Windows app icon (`desktop/assets/workbench.ico`) wired into Electron and `install.ps1`, plus the [Examples](docs/examples.md) guide.
 
+### Changed
+
+- The desktop window runs Electron 45.5.0 instead of 45.4.1. `desktop_app.py` pins the SHA-256 of each archive from the electron npm package's `checksums.json`, which matches `SHASUMS256.txt` of the Electron release.
+- `requirements.lock` is rebuilt by `uv pip compile --upgrade` (uv 0.13.9): filelock 4.3.1, huggingface-hub 2.5.0, regex 2026.11.25, httpx 0.29.0, httpcore2 and httpx2 2.17.0, lxml 6.2.1, uvicorn 0.55.0, packaging 26.4 and charset-normalizer 3.5.3.
+
 ### Fixed
 
 - `install.ps1` no longer replaces or removes a Start menu shortcut that belongs to another Agent Workbench install of the same user, for example when a second copy is installed with `WORKBENCH_INSTALL_DIR` and uninstalled again.
 - Embedded terminal dock no longer jitters during tab switches or dock resizing.
 - **Settings → Setup** runs `omp update` natively when OMP is installed and refreshes externally updated CLI versions immediately.
 - Launching via `pythonw.exe` on Windows now resolves sibling `python.exe` for the desktop bridge stdio pipes.
+
+### Known issues
+
+- macOS is a preview. These macOS checks have not passed yet: an install from a published release, a browser download with the Gatekeeper dialog, the first start of the desktop runtime, an agent in a native terminal window, and Doctor.
+- No checks were recorded in `docs/verification.json` for 0.6.0. The tested-configurations table lists what was run for 0.5.0; the Software Factory, the 2.5D Floor watcher and the native MCP plugins are covered by the unit tests and hosted CI only.
+- The kits are not code-signed or notarised.
+
+What was run for this release: see [Tested configurations](README.md#tested-configurations).
 
 ## [0.5.0] - 2026-11-23
 

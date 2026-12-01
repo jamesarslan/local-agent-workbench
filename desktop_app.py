@@ -21,10 +21,10 @@ DESKTOP = ROOT / "desktop"
 STARTUP_SECONDS = 20
 # SHA-256 of the release archives, from the electron npm package's checksums.json for the same version.
 ELECTRON_SHA256 = {
-    "45.4.1": {
-        "darwin-arm64": "d080c3b05a01bd16137f2c12ab9ebf083c577757fe846844ba325bafa8e8bdf4",
-        "linux-x64": "e1d077c7a087d7e344350ea0c5cd2b7dc5af3d9bf7979474f38e0fc1a560b875",
-        "win32-x64": "2ba6223afa9121f42831fefe92c434334907540165294fc56697449d12e7cfe9",
+    "45.5.0": {
+        "darwin-arm64": "00d345b061064de7e6e2c02bec7ffa1adb7ef488fe4b673bd8ad3e059a182245",
+        "linux-x64": "36b44cd0c3d355ee74557bea2353e4539f96e1a09733a52a052bd093134a6142",
+        "win32-x64": "20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd",
     }
 }
 USERNS = (
