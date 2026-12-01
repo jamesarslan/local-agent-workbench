@@ -90,6 +90,23 @@ DEFAULTS = dict(
 (DATA / "workspace").mkdir(exist_ok=True)
 
 
+WIN_RETRY_DELAYS = (0.005, 0.01, 0.015, 0.02, 0.03, 0.04) + (0.05,) * 28
+
+
+def _retry_windows(action):
+    delays = WIN_RETRY_DELAYS if system() == "windows" else ()
+    for attempt in range(len(delays) + 1):
+        try:
+            return action()
+        except OSError as exc:
+            sharing = isinstance(exc, PermissionError) or getattr(
+                exc, "winerror", None
+            ) in (5, 32)
+            if not sharing or attempt >= len(delays):
+                raise
+            time.sleep(delays[attempt])
+
+
 def write_private(path, text):
     fd, name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
@@ -102,7 +119,7 @@ def write_private(path, text):
             }:
                 protect(Path(name))
             stream.write(text)
-        os.replace(name, path)
+        _retry_windows(lambda: os.replace(name, path))
     finally:
         Path(name).unlink(missing_ok=True)
 
@@ -111,8 +128,15 @@ def write_json(path, data):
     write_private(path, json.dumps(data, indent=2))
 
 
+def read_text(path):
+    return _retry_windows(lambda: Path(path).read_text(encoding="utf8"))
+
+
 def load(path, default):
-    return json.loads(path.read_text(encoding="utf8")) if path.exists() else default
+    try:
+        return json.loads(read_text(path))
+    except FileNotFoundError:
+        return default
 
 
 def settings():

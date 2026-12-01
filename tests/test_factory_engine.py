@@ -1332,6 +1332,32 @@ class WatcherTest(Base):
         self.assertFalse(stopped["running"])
         self.assertFalse(engine.watch_status()["running"])
 
+    def test_read_run_retries_windows_permission_error(self):
+        folder = engine.RUNS / "r-retry"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "run.json").write_text(json.dumps({"id": "r-retry", "status": "running"}), encoding="utf8")
+        real_read = Path.read_text
+        calls = 0
+
+        def flaky_read(path_self, *args, **kwargs):
+            nonlocal calls
+            if path_self == folder / "run.json":
+                calls += 1
+                if calls <= 2:
+                    raise PermissionError(13, "Access is denied")
+            return real_read(path_self, *args, **kwargs)
+
+        with (
+            patch("runtime.system", return_value="windows"),
+            patch.object(Path, "read_text", flaky_read),
+            patch("runtime.time.sleep") as slept,
+        ):
+            run = engine._read_run(folder)
+
+        self.assertEqual(run["status"], "running")
+        self.assertEqual(calls, 3)
+        self.assertEqual(slept.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
