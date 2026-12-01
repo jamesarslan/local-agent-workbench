@@ -20,7 +20,7 @@ from filelock import FileLock, Timeout
 import psutil
 
 import paths
-from runtime import DATA, QUIET, ROOT, load, process_identity, same_process, write_json
+from runtime import DATA, QUIET, ROOT, load, process_identity, read_text, same_process, write_json
 
 BASE = DATA / "factory"
 RUNS = BASE / "runs"
@@ -707,7 +707,7 @@ def _run_dir(run_id, exists=True):
 
 def _read_run(folder):
     try:
-        run = json.loads((folder / "run.json").read_text(encoding="utf8"))
+        run = json.loads(read_text(folder / "run.json"))
     except FileNotFoundError:
         raise ValueError(GONE) from None
     except (OSError, ValueError, RecursionError):

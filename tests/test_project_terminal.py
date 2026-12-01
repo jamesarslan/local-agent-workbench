@@ -174,22 +174,23 @@ class BufferTests(Case):
 
     def test_snapshot_holds_incomplete_sync_frame_and_trailing_escape(self):
         frame = "before\x1b[?2026h\x1b[2Jpartial"
-        now = time.monotonic()
-        session = bare(output=frame, ended=False, last_read=now)
-        first = session.snapshot(0)
-        self.assertEqual(first["text"], "before")
-        self.assertEqual(first["offset"], 6)
-        session.output += "\x1b[?2026l"
-        session.last_read = time.monotonic()
-        done = session.snapshot(first["offset"])
-        self.assertEqual(done["text"], "\x1b[?2026h\x1b[2Jpartial\x1b[?2026l")
-        self.assertEqual(done["offset"], len(session.output))
-        stalled = bare(output=frame, ended=False, last_read=now - pt.SYNC_HOLD - 0.1)
-        self.assertEqual(stalled.snapshot(0)["text"], frame)
-        partial_esc = bare(output="hello\x1b[38;2;", ended=False, last_read=time.monotonic())
-        held = partial_esc.snapshot(0)
-        self.assertEqual(held["text"], "hello")
-        self.assertEqual(held["offset"], 5)
+        now = 1000.0
+        with patch.object(pt.time, "monotonic", return_value=now):
+            session = bare(output=frame, ended=False, last_read=now)
+            first = session.snapshot(0)
+            self.assertEqual(first["text"], "before")
+            self.assertEqual(first["offset"], 6)
+            session.output += "\x1b[?2026l"
+            session.last_read = now
+            done = session.snapshot(first["offset"])
+            self.assertEqual(done["text"], "\x1b[?2026h\x1b[2Jpartial\x1b[?2026l")
+            self.assertEqual(done["offset"], len(session.output))
+            stalled = bare(output=frame, ended=False, last_read=now - pt.SYNC_HOLD - 0.1)
+            self.assertEqual(stalled.snapshot(0)["text"], frame)
+            partial_esc = bare(output="hello\x1b[38;2;", ended=False, last_read=now)
+            held = partial_esc.snapshot(0)
+            self.assertEqual(held["text"], "hello")
+            self.assertEqual(held["offset"], 5)
 
     def test_safe_cut_keeps_long_strings_and_charset_selects_whole(self):
         link = "plain\x1b]8;;https://example.test/" + "a" * 300

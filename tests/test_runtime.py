@@ -1806,5 +1806,98 @@ class WorkerTests(RuntimeCase):
             self.assertEqual(done.returncode, 0, done.stderr)
 
 
+class PrivateFileRetryTests(RuntimeCase):
+    def test_write_private_retries_permission_error_on_windows(self):
+        self.system("windows")
+        target = self.data / "run.json"
+        real_replace = os.replace
+        calls = 0
+
+        def flaky_replace(src, dst):
+            nonlocal calls
+            calls += 1
+            if calls <= 3:
+                raise PermissionError(13, "Access is denied", src, dst)
+            return real_replace(src, dst)
+
+        with (
+            patch.object(runtime.os, "replace", side_effect=flaky_replace),
+            patch.object(runtime.time, "sleep") as slept,
+        ):
+            runtime.write_private(target, '{"ok": true}')
+
+        self.assertEqual(calls, 4)
+        self.assertEqual(
+            [call.args[0] for call in slept.call_args_list],
+            list(runtime.WIN_RETRY_DELAYS[:3]),
+        )
+        self.assertEqual(json.loads(target.read_text(encoding="utf8")), {"ok": True})
+        self.assertEqual(list(self.data.glob("run.json.*.tmp")), [])
+
+    def test_write_private_cleans_temp_file_after_exhausting_retries(self):
+        self.system("windows")
+        target = self.data / "run.json"
+        with (
+            patch.object(
+                runtime.os,
+                "replace",
+                side_effect=PermissionError(13, "Access is denied"),
+            ) as replace,
+            patch.object(runtime.time, "sleep") as slept,
+            self.assertRaises(PermissionError),
+        ):
+            runtime.write_private(target, '{"ok": true}')
+
+        self.assertEqual(replace.call_count, len(runtime.WIN_RETRY_DELAYS) + 1)
+        self.assertEqual(slept.call_count, len(runtime.WIN_RETRY_DELAYS))
+        self.assertEqual(list(self.data.glob("run.json.*.tmp")), [])
+
+    def test_write_private_does_not_retry_on_posix(self):
+        self.system("linux")
+        target = self.data / "run.json"
+        with (
+            patch.object(
+                runtime.os,
+                "replace",
+                side_effect=PermissionError(13, "Permission denied"),
+            ) as replace,
+            patch.object(runtime.time, "sleep") as slept,
+            self.assertRaises(PermissionError),
+        ):
+            runtime.write_private(target, '{"ok": true}')
+
+        self.assertEqual(replace.call_count, 1)
+        slept.assert_not_called()
+        self.assertEqual(list(self.data.glob("run.json.*.tmp")), [])
+
+    def test_load_retries_sharing_errors_on_windows_and_returns_default_when_missing(self):
+        self.system("windows")
+        target = self.data / "state.json"
+        target.write_text('{"n": 7}', encoding="utf8")
+        real_read = Path.read_text
+        calls = 0
+
+        def flaky_read(path_self, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise PermissionError(13, "Access is denied")
+            if calls == 2:
+                err = OSError(13, "The process cannot access the file")
+                err.winerror = 32
+                raise err
+            return real_read(path_self, *args, **kwargs)
+
+        with (
+            patch.object(Path, "read_text", flaky_read),
+            patch.object(runtime.time, "sleep") as slept,
+        ):
+            self.assertEqual(runtime.load(target, {}), {"n": 7})
+            self.assertEqual(runtime.load(self.data / "missing.json", {"d": 1}), {"d": 1})
+
+        self.assertEqual(calls, 4)
+        self.assertEqual(slept.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
