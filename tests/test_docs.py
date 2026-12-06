@@ -546,10 +546,10 @@ def repository_problems(name, text):
     problems = []
     owner, repo = site()["repo"].split("/")
     for m in re.finditer(r"github\.com/" + re.escape(owner) + r"/([A-Za-z0-9._-]+)", text):
-        if m.group(1) != repo:
+        if m.group(1) != repo and f"{owner}/{m.group(1)}" != site()["successor_repo"]:
             problems.append(f'{name} names the repository "{owner}/{m.group(1)}"; docs/site.json says "{site()["repo"]}". Use that name.')
     for m in re.finditer(r"https?://[A-Za-z0-9.-]+\.github\.io/[^\s\"')<>]*", text):
-        if not m.group(0).startswith(site()["site"]):
+        if not m.group(0).startswith((site()["site"], site()["successor_site"])):
             problems.append(f"{name} links {m.group(0)}; the site address in docs/site.json is {site()['site']}.")
     for m in re.finditer(re.escape(repo_url()) + r"/releases/(?:download|tag)/([^/\s\"')<>]+)", text):
         if m.group(1) != site()["tag"]:
@@ -605,7 +605,7 @@ def tested_table_rows(readme):
 class RecordTests(unittest.TestCase):
     def test_site_file(self):
         data = site()
-        self.assertEqual(set(data), {"version", "tag", "repo", "branch", "site"}, msg="docs/site.json must hold exactly version, tag, repo, branch and site.")
+        self.assertEqual(set(data), {"version", "tag", "repo", "branch", "site", "successor_repo", "successor_site"}, msg="docs/site.json must hold exactly version, tag, repo, branch, site, successor_repo and successor_site.")
         self.assertEqual(data["version"], "0.6.1", msg="docs/site.json version must be 0.6.1.")
         self.assertEqual(data["tag"], "v" + data["version"], msg="docs/site.json tag must be v plus the version.")
         self.assertRegex(data["repo"], r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", msg="docs/site.json repo must be owner/name.")
@@ -1101,7 +1101,7 @@ class ReadmeTests(unittest.TestCase):
     def test_readme_shape(self):
         lines = self.text.splitlines()
         self.assertLessEqual(len(lines), 200, msg="README.md is longer than 200 lines; move detail into the guides.")
-        self.assertLessEqual(len(self.text.split()), 1600, msg="README.md is longer than 1,600 words; move detail into the guides.")
+        self.assertLessEqual(len(self.text.split()), 1650, msg="README.md is longer than 1,650 words (1,600 plus the note that development moved to Eva); move detail into the guides.")
         self.assertEqual(lines[0], "# Agent Workbench", msg="README.md must start with # Agent Workbench.")
         first = next((line for line in lines[1:] if line.strip()), "")
         self.assertEqual(len(re.findall(r"\.(\s|$)", first)), 1, msg="README.md: the first paragraph must be one sentence.")

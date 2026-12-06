@@ -3,5 +3,7 @@
   "tag": "v0.6.1",
   "repo": "jamesarslan/local-agent-workbench",
   "branch": "main",
-  "site": "https://jamesarslan.github.io/local-agent-workbench/"
+  "site": "https://jamesarslan.github.io/local-agent-workbench/",
+  "successor_repo": "jamesarslan/eva-agent-workspace",
+  "successor_site": "https://jamesarslan.github.io/eva-agent-workspace/"
 }
