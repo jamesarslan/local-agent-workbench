@@ -4,6 +4,8 @@ Agent Workbench is a desktop app that lets you pick where a model runs (on this 
 
 Version 0.6.1 · MIT licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
 
+Development has moved to [Eva](https://github.com/jamesarslan/eva-agent-workspace), a larger project that carries this work forward: a private AI workspace that runs on your own computer ([project page](https://jamesarslan.github.io/eva-agent-workspace/)). Agent Workbench 0.6.1 stays here as it is, and new work happens in Eva.
+
 ## Is this for you?
 
 Workbench fits when you want a model and agent (OMP, Pi, Claude Code, Codex, Hermes or opencode) per project folder, a model on another machine over plain SSH, or a preview of what an agent will read. Another tool fits better when you want:
