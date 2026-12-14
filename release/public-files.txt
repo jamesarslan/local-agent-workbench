@@ -3,7 +3,6 @@
 .github/ISSUE_TEMPLATE/bug.yml
 .github/ISSUE_TEMPLATE/config.yml
 .github/ISSUE_TEMPLATE/feature.yml
-.github/dependabot.yml
 .github/main-ruleset.json
 .github/pull_request_template.md
 .github/workflows/release.yml
