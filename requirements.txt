@@ -1,16 +1,16 @@
-pip==26.3
+pip==26.3.1
 ddgs==9.16.1
-filelock==4.3.1
-huggingface-hub==2.5.0
+filelock==4.5.0
+huggingface-hub==2.7.0
 jinja2==3.1.6
 mcp==1.30.0
 psutil==7.2.2
 pyyaml==6.0.4
-regex==2026.11.25
+regex==2026.12.10
 requests==2.34.2
 tkinterdnd2==0.7.0
 tokenizers==0.23.3
-zstandard==0.25.0
+zstandard==0.26.0
 keyring==25.7.0
 pywin32==312; sys_platform == "win32"
 pywinpty==3.1.2; sys_platform == "win32"
