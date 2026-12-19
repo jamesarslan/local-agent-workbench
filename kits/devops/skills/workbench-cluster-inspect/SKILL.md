@@ -1,7 +1,7 @@
 ---
 name: workbench-cluster-inspect
 description: "Inspect a Kubernetes cluster without changing it. Use to find why a workload fails: confirm context and namespace, then get, describe, logs and events. No exec, delete or apply unasked."
-license: MIT
+license: LicenseRef-MITNC-1.0
 compatibility: Kubernetes
 metadata:
   source: agent-workbench

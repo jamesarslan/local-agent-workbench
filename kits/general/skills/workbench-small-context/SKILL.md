@@ -1,7 +1,7 @@
 ---
 name: workbench-small-context
 description: "Work inside a small context window. Use when a task spans several files or commands print long output: search before reading, read line ranges, keep notes in a file, never print large outputs."
-license: MIT
+license: LicenseRef-MITNC-1.0
 metadata:
   source: agent-workbench
   version: "0.4.0"

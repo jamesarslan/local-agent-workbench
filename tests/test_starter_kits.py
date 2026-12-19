@@ -81,7 +81,7 @@ MINIMAL = {
 
 def skill_text(name, description="Check the thing. Use after any edit.", extra=""):
     return (
-        f"---\nname: {name}\ndescription: {description}\nlicense: MIT\n{extra}"
+        f"---\nname: {name}\ndescription: {description}\nlicense: LicenseRef-MITNC-1.0\n{extra}"
         'metadata:\n  source: agent-workbench\n  version: "0.4.0"\n---\n\n'
         "## Steps\n1. Do the thing.\n"
     )
@@ -256,7 +256,7 @@ class ShippedKits(unittest.TestCase):
                     self.assertLessEqual(
                         set(meta), {"name", "description", "license", "compatibility", "metadata"}
                     )
-                    self.assertEqual(meta["license"], "MIT")
+                    self.assertEqual(meta["license"], "LicenseRef-MITNC-1.0")
 
     def test_every_listed_skill_exists_with_front_matter(self):
         written = [
@@ -568,8 +568,8 @@ class Loader(KitCase):
         )
         broken(
             "licence",
-            "workbench-demo/SKILL.md must say license: MIT",
-            lambda s: write(s / main, skill_text("workbench-demo").replace("MIT", "Apache-2.0")),
+            "workbench-demo/SKILL.md must say license: LicenseRef-MITNC-1.0",
+            lambda s: write(s / main, skill_text("workbench-demo").replace("LicenseRef-MITNC-1.0", "Apache-2.0")),
         )
         broken(
             "harness-only key",
@@ -1319,7 +1319,7 @@ class Plans(KitCase):
         self.assertEqual(self.text("CLAUDE.md"), "@AGENTS.md\n")
         for path in skills:
             self.assertEqual(self.text(path), self.text(path.replace(".agents/", ".claude/")))
-            self.assertIn("license: MIT", self.text(path))
+            self.assertIn("license: LicenseRef-MITNC-1.0", self.text(path))
         view = projects.folder_view(self.work)
         self.assertEqual(
             (view["kit"], view["project_mcp"]), ("web", {"playwright": True, "shadcn": True})

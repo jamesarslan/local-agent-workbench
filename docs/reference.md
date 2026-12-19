@@ -153,7 +153,7 @@ Results depend on the hardware, the driver, the context size, the reasoning sett
 
 ## Upstream projects and licences
 
-Agent Workbench is MIT-licensed ([LICENSE](../LICENSE)). The programs it installs or starts keep their own licences:
+Agent Workbench is MITNC-1.0-licensed ([LICENSE](../LICENSE)). The programs it installs or starts keep their own licences:
 
 - Agents: [OMP](https://github.com/can1357/oh-my-pi), [Pi](https://github.com/earendil-works/pi), [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://github.com/openai/codex), [Hermes Agent](https://github.com/NousResearch/hermes-agent), [opencode](https://github.com/anomalyco/opencode).
 - Engines: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Strata](https://github.com/Niko1221/Strata), [vLLM](https://github.com/vllm-project/vllm).

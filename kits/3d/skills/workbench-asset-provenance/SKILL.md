@@ -1,7 +1,7 @@
 ---
 name: workbench-asset-provenance
 description: "Record the source, author and licence of every imported 3D asset, texture or HDRI. Use before downloading or importing any model, texture or other file made outside this project."
-license: MIT
+license: LicenseRef-MITNC-1.0
 metadata:
   source: agent-workbench
   version: "0.4.0"

@@ -175,7 +175,7 @@ Updates show a diff. Untick any file you do not want, then choose **Write files*
 
 These steps were not run for 0.5.0 in the desktop window. Through the same code on a Mac, the Game development kit was suggested for a Rojo project and applied with Roblox Studio's MCP server.
 
-A starter kit gives a folder three things in one step: an `AGENTS.md` written for that kind of project, up to six skills, and a short list of MCP servers to choose from. All kit text was written for Agent Workbench and is under the MIT licence.
+A starter kit gives a folder three things in one step: an `AGENTS.md` written for that kind of project, up to six skills, and a short list of MCP servers to choose from. All kit text was written for Agent Workbench and is under the MITNC-1.0 licence.
 
 | Kit | For | Skills |
 | --- | --- | --- |

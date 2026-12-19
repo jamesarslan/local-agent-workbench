@@ -1,6 +1,6 @@
 # Agent Workbench
 
-> Free, MIT-licensed desktop app (Electron + Python) created by James Arslan. Pick where your model runs and which coding agent you use, remembered per project folder, and automate repeatable engineering loops with Software Factory, native MCP plugins and SHA-256-bound human approval — with no account and no telemetry.
+> Free, MITNC-1.0-licensed desktop app (Electron + Python) created by James Arslan. Pick where your model runs and which coding agent you use, remembered per project folder, and automate repeatable engineering loops with Software Factory, native MCP plugins and SHA-256-bound human approval — with no account and no telemetry.
 
 Version 0.6.1. Runs on Linux x64, Windows x64 and macOS on Apple Silicon (preview).
 
@@ -10,7 +10,7 @@ Version 0.6.1. Runs on Linux x64, Windows x64 and macOS on Apple Silicon (previe
 - Software Factory: build repeatable multi-step engineering pipelines with an n8n-style full-width Canvas editor, 15 built-in templates in Setup wizard, an animated 2.5D Factory Floor watcher, untrusted-input quarantine, deterministic security gates, multi-agent councils, and SHA-256 diff-bound human approval gates across manual, folder, schedule, loopback webhook, Slack, IMAP email and GitHub triggers.
 - Native MCP Plugins and Settings -> Plugins: built-in local stdio MCP servers for headless CDP browser control (`workbench-browser` with compact DOM snapshots and screenshots), voice calls (`workbench-voice`), work-item lease board (`workbench-workboard`), and sound/desktop notifications (`workbench-notify`), plus GitHub OAuth sign-in via `gh`, per-folder multi-account switching, and passphrase-encrypted connection backup (`scrypt` + `AES-256-GCM`).
 - Keeps folder settings in plain, committable files (`.agent-workbench/profiles.json` and `project.json`, with no keys or machine paths), beside `AGENTS.md`, skills and MCP servers.
-- Ships eight MIT starter kits (General software, Web front end, Python and data, 3D scenes and assets, Research and writing, DevOps and infrastructure, Game development including Roblox Studio MCP, and Blank) with a review step before writing files.
+- Ships eight MITNC-1.0 starter kits (General software, Web front end, Python and data, 3D scenes and assets, Research and writing, DevOps and infrastructure, Game development including Roblox Studio MCP, and Blank) with a review step before writing files.
 - Keeps API keys in the operating system credential vault, sends no telemetry, and verifies downloads against `SHA256SUMS`.
 
 ## Install

@@ -477,7 +477,7 @@ def _skill_description(name, text, where):
         and description.strip().isprintable(),
         f"{where}/SKILL.md needs a description of at most 200 characters",
     )
-    _need(meta.get("license") == "MIT", f"{where}/SKILL.md must say license: MIT")
+    _need(meta.get("license") == "LicenseRef-MITNC-1.0", f"{where}/SKILL.md must say license: LicenseRef-MITNC-1.0")
     compatibility = meta.get("compatibility")
     _need(
         "compatibility" not in meta

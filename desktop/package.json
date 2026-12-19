@@ -1,6 +1,7 @@
 {
   "name": "agent-workbench-desktop",
   "version": "0.6.1",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "main": "main.cjs",
   "dependencies": {

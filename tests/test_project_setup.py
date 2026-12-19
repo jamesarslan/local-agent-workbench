@@ -124,7 +124,7 @@ Never:
 SKILL = """---
 name: workbench-verify-change
 description: Verify a code change before reporting done.
-license: MIT
+license: LicenseRef-MITNC-1.0
 ---
 
 ## Steps

@@ -1,4 +1,4 @@
-# Agent Workbench (MIT) — GitHub Pages site
+# Agent Workbench (MITNC-1.0) — GitHub Pages site
 # Machine-readable LLM summary: /local-agent-workbench/llms.txt
 
 User-agent: *
@@ -15,13 +15,19 @@ User-agent: ChatGPT-User
 Allow: /
 
 User-agent: ClaudeBot
-Allow: /
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
 
 User-agent: Claude-User
-Allow: /
+Disallow: /
 
 User-agent: Claude-SearchBot
-Allow: /
+Disallow: /
 
 User-agent: PerplexityBot
 Allow: /
