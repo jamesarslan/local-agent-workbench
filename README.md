@@ -2,7 +2,7 @@
 
 Agent Workbench is a desktop app that lets you pick where a model runs (on this computer, on a GPU machine over SSH, in an Ollama or LM Studio server you run, or at a hosted API) and which coding-agent CLI to use for a project folder, and keeps that choice with the folder's instructions, skills and MCP tools.
 
-Version 0.6.1 · MIT licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
+Version 0.6.1 · MITNC-1.0 licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
 
 Development has moved to [Eva](https://github.com/jamesarslan/eva-agent-workspace), a larger project that carries this work forward: a private AI workspace that runs on your own computer ([project page](https://jamesarslan.github.io/eva-agent-workspace/)). Agent Workbench 0.6.1 stays here as it is, and new work happens in Eva.
 
@@ -171,7 +171,7 @@ You need Python 3.12 to 3.14; Git only for Strata, Node only for Pi, Codex, open
 
 ## Licence and credits
 
-Agent Workbench is MIT-licensed ([LICENSE](LICENSE)). The bundled xterm.js and its fit addon keep their MIT notices in `desktop/vendor/xterm`; the adapted Firecrawl Compose file is AGPL-3.0 ([LICENSE-Firecrawl](LICENSE-Firecrawl)); Strata's fixtures keep its MIT notice ([fixtures/LICENSE-Strata.txt](fixtures/LICENSE-Strata.txt)). Models, agent CLIs and engines keep their own licences.
+Agent Workbench is MITNC-1.0-licensed ([LICENSE](LICENSE)). The bundled xterm.js and its fit addon keep their MIT notices in `desktop/vendor/xterm`; the adapted Firecrawl Compose file is AGPL-3.0 ([LICENSE-Firecrawl](LICENSE-Firecrawl)); Strata's fixtures keep its MIT notice ([fixtures/LICENSE-Strata.txt](fixtures/LICENSE-Strata.txt)). Models, agent CLIs and engines keep their own licences.
 
 Upstream: [OMP](https://github.com/can1357/oh-my-pi), [Pi](https://github.com/earendil-works/pi), [Strata](https://github.com/Niko1221/Strata), [llama.cpp](https://github.com/ggml-org/llama.cpp), [vLLM](https://github.com/vllm-project/vllm), [Firecrawl](https://github.com/firecrawl/firecrawl), [DDGS](https://github.com/deedy5/ddgs), [Windows-MCP](https://github.com/CursorTouch/Windows-MCP).
 

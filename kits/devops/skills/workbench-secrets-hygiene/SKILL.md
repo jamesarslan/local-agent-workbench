@@ -1,7 +1,7 @@
 ---
 name: workbench-secrets-hygiene
 description: "Keep secrets out of output, files and commits. Use before every commit, when you handle keys, tokens, passwords or .env files, and when a secret has leaked: scan the diff, say what to rotate."
-license: MIT
+license: LicenseRef-MITNC-1.0
 metadata:
   source: agent-workbench
   version: "0.4.0"

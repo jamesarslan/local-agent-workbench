@@ -1,7 +1,7 @@
 ---
 name: workbench-fact-check
 description: "Fact-check a text. Use before delivering writing that holds numbers, dates, names or quotations: list each checkable claim, verify it against a source, report verified, corrected and unverifiable."
-license: MIT
+license: LicenseRef-MITNC-1.0
 metadata:
   source: agent-workbench
   version: "0.4.0"

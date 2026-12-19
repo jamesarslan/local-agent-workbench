@@ -85,7 +85,7 @@ Say in the pull request if a coding agent wrote part of the change. You must hav
 
 ## Licence of contributions
 
-Keep James Arslan's copyright notice and the MIT permission notice with redistributed copies or substantial portions of Agent Workbench, and keep the separate notices of third-party code. You keep the copyright in your contributions and submit them under the repository's [MIT licence](LICENSE).
+Keep James Arslan's copyright notice and the MITNC-1.0 permission and exclusion notices with redistributed copies or substantial portions of Agent Workbench, and keep the separate notices of third-party code. You keep the copyright in your contributions and submit them under the repository's [MITNC-1.0 licence](LICENSE).
 
 ## Releasing (maintainer)
 
