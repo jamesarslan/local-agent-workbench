@@ -71,6 +71,55 @@ Workbench then starts `llama-server` with `-md <drafter> --spec-type draft-dspar
 
 The build and the drafter are Unsloth's work: [unslothai/unsloth](https://github.com/unslothai/unsloth) and [unsloth/Inkling-2-Mini-GGUF](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF).
 
+### Muse-Glimmer 1.5 30B recipes
+
+These are the maintainer's own daily settings for coding agents. Workbench does not install them: start the server yourself, then [attach it](#attach-a-server-that-is-already-running). The figures are in [MEASUREMENTS.md](../MEASUREMENTS.md#muse-glimmer-15-30b-for-many-agents). All recipes use the [Pi-Agent v4 adapter](https://huggingface.co/jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-LoRA).
+
+**NVIDIA, 32 GB (RTX 5090): one agent or many, the same server.** A single agent gets the full speed, and further agents share the card when they come; nothing has to be switched. Eight to ten agents at once is the recommended range, twelve works with less speed for each. Allow 45 GB of disk with the container.
+
+```sh
+hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4 --revision 10be8b0abc62ea899ac715f7d9ad29517b203604 --local-dir muse/base
+hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant --revision 29586efd3008f8df8f0c6fd573ec283e3cd85e43 --local-dir muse/draft
+hf download jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-LoRA adapter_config.json adapter_model.safetensors --revision cbb3fa63c64b3239ebb0bc9ccf9e1c4f887eb283 --local-dir muse/adapter
+
+docker run --rm --name muse --network host --device /dev/dxg --shm-size 2g \
+  -v /usr/lib/wsl:/usr/lib/wsl:ro -v "$PWD/muse:/m:ro" \
+  -e LD_LIBRARY_PATH=/usr/lib/wsl/lib:/usr/local/cuda/lib64 -e VLLM_NO_USAGE_STATS=1 \
+  --entrypoint vllm vllm/vllm-openai:nightly-c389fd6fa035d0f650b1ceb9e653d3a9dcbd1247 serve /m/base \
+  --served-model-name muse-base --enable-lora --max-loras 1 --max-lora-rank 16 --lora-modules muse-glimmer-1.5-30b=/m/adapter \
+  --max-model-len 262144 --max-num-seqs 16 --kv-cache-dtype nvfp4 --gpu-memory-utilization 0.93 --prefill-schedule-interval 4 \
+  --speculative-config '{"method":"dflash","model":"/m/draft","num_speculative_tokens":5}' \
+  --generation-config auto --enable-prompt-tokens-details \
+  --default-chat-template-kwargs '{"reasoning_effort":"xhigh"}' --reasoning-effort-map '{"none":"low","minimal":"low","max":"xhigh"}' \
+  --enable-auto-tool-choice --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer \
+  --limit-mm-per-prompt '{"video":0}' --host 127.0.0.1 --port 8000
+```
+
+- This is the command for the Linux part of Windows (WSL2). On plain Linux, `--gpus all` takes the place of `--device /dev/dxg`, the `/usr/lib/wsl` volume and `LD_LIBRARY_PATH`; that form was not run.
+- The container is a preview build of vLLM. Keep exactly this one.
+- Choose the model `muse-glimmer-1.5-30b` in the agent and set its context window to 262144 by hand: vLLM reports no window for an adapter.
+- All sessions share one memory of about 1,400,000 tokens. Let the agent shorten a session at about 128,000 tokens with eight agents and at about 100,000 with ten. Otherwise old sessions are dropped and read again.
+- `--kv-cache-dtype nvfp4` is the setting that makes room for many agents. If an agent copies names wrongly, use `fp8`: it holds about 800,000 tokens.
+- The server has no key and listens on this computer only. Reach it from another one through SSH, not by opening the port.
+
+**AMD, 16 GB (Radeon RX 9070 XT), Linux: one or two agents.** Use the Vulkan build of [llama.cpp b13654](https://github.com/ggml-org/llama.cpp/releases/tag/b13654).
+
+```sh
+hf download ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf --revision 910b6e20c9764098ef08b708df2e2be98a3c8394 --local-dir models
+hf download jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-LoRA Muse-Glimmer-1.5-30B-Pi-Agent-v4-LoRA-F16.gguf --revision cbb3fa63c64b3239ebb0bc9ccf9e1c4f887eb283 --local-dir models
+
+llama-server -m models/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf --lora models/Muse-Glimmer-1.5-30B-Pi-Agent-v4-LoRA-F16.gguf \
+  --spec-type draft-dflash2 -md models/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf --spec-draft-n-max 4 -ngld 999 \
+  --alias muse-glimmer-1.5-30b --jinja --reasoning-effort high -ngl 999 -fit off -fa on -ctk q8_0 -ctv q8_0 \
+  -c 196608 -np 2 --kv-unified --no-cache-idle-slots -b 2048 -ub 512 --cache-ram 2048 --ctx-checkpoints 8 \
+  --temp 1.0 --top-p 0.95 --top-k 64 --host 127.0.0.1 --port 8081
+```
+
+- Keep the card awake. Linux puts an idle Radeon to sleep after a few seconds and moves the whole model into normal memory. Set `/sys/bus/pci/devices/<card>/power/control` to `on` with a udev rule, or read the card's power sensor every two seconds while the server runs.
+- Leave room for other programs on the card. When it is full, part of the model moves out and writing slows down.
+
+**Apple Silicon, 48 GB (M3 Max): one agent, or two with a smaller window.** Use the ready-made [Q4_K_M file](https://huggingface.co/jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-GGUF), in which the adapter is already merged; its page has the Metal commands.
+
 ### Recommended models
 
 The model catalog (`model_catalog.json`) lists files whose Hugging Face repository, revision, size, SHA-256 and licence were checked. Downloads are checked against that SHA-256 before Workbench uses them.

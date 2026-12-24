@@ -10,6 +10,42 @@ Inkling 2 Mini Mainline IQ3_XXS ran at 8,192 context. The 256-output-token code 
 
 On November 23, 2026 the same file ran on the same machine at 16,384 context, the window the managed node now uses, with the default f16 cache. Device-wide VRAM use read 13.26 GiB after loading and 13.34 GiB after an OMP session from a Mac had written a file through the SSH forward. That session's first request was 13,426 tokens, and its largest context reached 15,319 tokens. These readings come from the card's sysfs counter and the server log; no result file stores them.
 
+## Muse-Glimmer 1.5 30B for many agents
+
+Measured on December 23, 2026 with the [recipes](docs/model-sources.md#muse-glimmer-15-30b-recipes). Agent Workbench is not in the loop.
+
+### RTX 5090, 32 GB
+
+One agent alone wrote **169 tokens/s**. With several agents at once on the same server, in tokens/s (one figure per run):
+
+| Agents at once | Each (median) | Slowest agent | All together |
+| ---: | ---: | ---: | ---: |
+| 4 | 122 | 96 | 375 |
+| 6 | 99 | 85 | 431 |
+| 8 | 67, 85, 87 | 57, 64, 68 | 474, 537, 585 |
+| 10 | 70, 69 | 58, 54 | 582, 545 |
+| 12 | 55 | 45 | 573 |
+| 16 | 47 | 42 | 644 |
+
+Each agent was a simulated coding session with its own 8,000 to 60,000 tokens of source code and many short steps with tool calls. During the 60 seconds, two agents started again with 60,000 unseen tokens while the others went on. The single agent ran for 30 seconds without such a restart. With 90,000 tokens each, eight agents wrote 61 each and ten wrote 52; with 120,000 tokens each, eight wrote 67. The same setting repeated differed by up to 20 tokens/s at eight agents, so small differences mean nothing. [The runs](results/muse-glimmer-rtx5090-agents.json).
+
+llama.cpp with the Q4_K_M file on the same card also wrote 169 tokens/s for one agent, but 37 and 38 each for four and 12 each for eight: it reads new prompts and writes in the same step, so one new session holds up the others.
+
+Quality was compared on 34 coding tasks of the maintainer's own test set, thinking medium. The vLLM setup passed 313 of 340 tries (92.1%, ten rounds, eight at once) and llama.cpp 95 of 102 (93.1%, three rounds, four at once). These figures cannot exclude a difference of about one task in 34. The per-task reports are not in this repository. The published command leaves out a small list filter and listens on this computer only; in exactly that form it was not run again.
+
+### Radeon RX 9070 XT, 16 GB, Linux
+
+| | One agent | Two agents, each |
+| --- | ---: | ---: |
+| Context used | 9,000 / 28,000 / 48,000 tokens | 10,000 / 30,000 / 58,000 tokens |
+| Writes, tokens/s | 67 / 65 / 60 | 36 / 30 / 28 |
+
+One run each. Reading ran at 1,010 to 1,070 tokens/s with one agent. A draft of 15 tokens instead of 4 wrote about 25% slower. The raw runs are not in this repository.
+
+### Apple M3 Max, 48 GB
+
+Not measured for this repository. The [model page](https://huggingface.co/jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-GGUF) has the Metal commands.
+
 ## Terminal-Bench 2.1
 
 These two runs drive OMP against a hosted model inside Harbor task containers. Agent Workbench is not in the loop.
@@ -108,7 +144,7 @@ Current per-run CSV-equivalent fields, completions, token counts and timings are
 
 Scripts in the source tree wrote these reports: `benchmark.py` wrote `sq20.json`, `sq20-off.json`, `sq20-128k.json`, `inkling-q4-mainline.json`, `inkling-q8.json`, `qwen-pi.json` and `flash-dflash2.json`, and earlier revisions of it wrote the archived `reserve-dflash2.json`, `reserve-dflash2-pin.json`, `reserve-off.json` and `stock-off.json`. `acceptance.py` wrote the six `*-acceptance.json` reports. `omp_check.py` wrote `omp-inkling.json`. `capacity.py` wrote `sq20-long-64k.json` and `sq20-long-fp8.json`. `tool_load.py` wrote `tool-load.json`, and the launcher's plugin measurement in `plugin_cost.py` produced `web-plugin-cost.json`. The archived `standard-dflash2.json` and `standard-off.json` are output of the upstream Strata runner, which is not included.
 
-`strata-rtx5090-windows.json` wraps three `benchmark.py` reports in a record of the install, the SSH attach and the agent runs that has no generating script in the tree. These records have no generating script in the tree either: `amd-vulkan-iq3.json`, `windows-ssh-machines.json` (SSH machine checks, no speed figures), `clients.json`, `docker-workspace.json`, `engines.json`, `harbor-terminal-bench-21.json`, `inkling-capacity.json`, `inkling-unsloth-dspark-m3-max.json`, `omp-direct-web.json`, `omp-web.json`, `roblox-studio-mcp.json`, `sq20-single-1024.json`, `weights.json`, and the archived `model-checksums.json` and `qwen-windows.json`.
+`strata-rtx5090-windows.json` wraps three `benchmark.py` reports in a record of the install, the SSH attach and the agent runs that has no generating script in the tree. These records have no generating script in the tree either: `amd-vulkan-iq3.json`, `muse-glimmer-rtx5090-agents.json`, `windows-ssh-machines.json` (SSH machine checks, no speed figures), `clients.json`, `docker-workspace.json`, `engines.json`, `harbor-terminal-bench-21.json`, `inkling-capacity.json`, `inkling-unsloth-dspark-m3-max.json`, `omp-direct-web.json`, `omp-web.json`, `roblox-studio-mcp.json`, `sq20-single-1024.json`, `weights.json`, and the archived `model-checksums.json` and `qwen-windows.json`.
 
 The committed benchmark reports predate three keys the current `benchmark.py` adds: `decode_source` on each request, and `incomplete` and `meta` on the report. On a server whose context is smaller than a prefill fixture, the script now records that case as skipped and still writes the report. The exact-answer checks in `benchmark.py` and `acceptance.py` now also accept a correct answer wrapped in one Markdown code fence, and no longer accept `true` or `false` in place of `1` or `0`. Regrading the benchmark and acceptance reports cited in this document with the current check reproduces every stored pass and fail. The five Metal files are not among them: an earlier check graded them, and two store a fail for a correct answer inside a code fence.
 
