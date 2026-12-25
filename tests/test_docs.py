@@ -546,7 +546,7 @@ def repository_problems(name, text):
     problems = []
     owner, repo = site()["repo"].split("/")
     for m in re.finditer(r"github\.com/" + re.escape(owner) + r"/([A-Za-z0-9._-]+)", text):
-        if m.group(1) != repo and f"{owner}/{m.group(1)}" != site()["successor_repo"]:
+        if m.group(1) != repo and f"{owner}/{m.group(1)}" not in (site()["successor_repo"], site()["recipes_repo"]):
             problems.append(f'{name} names the repository "{owner}/{m.group(1)}"; docs/site.json says "{site()["repo"]}". Use that name.')
     for m in re.finditer(r"https?://[A-Za-z0-9.-]+\.github\.io/[^\s\"')<>]*", text):
         if not m.group(0).startswith((site()["site"], site()["successor_site"])):
