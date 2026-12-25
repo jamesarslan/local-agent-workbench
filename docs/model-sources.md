@@ -73,6 +73,8 @@ The build and the drafter are Unsloth's work: [unslothai/unsloth](https://github
 
 ### Muse-Glimmer 1.5 30B recipes
 
+These recipes have moved to [local-ai-coding-setup](https://github.com/jamesarslan/local-ai-coding-setup/tree/master/recipe/muse-glimmer-1.5), where they are kept up to date. The text below stays as it was on December 24, 2026.
+
 These are the maintainer's own daily settings for coding agents. Workbench does not install them: start the server yourself, then [attach it](#attach-a-server-that-is-already-running). The figures are in [MEASUREMENTS.md](../MEASUREMENTS.md#muse-glimmer-15-30b-for-many-agents). All recipes use the [Pi-Agent v4 adapter](https://huggingface.co/jamesarslan/Muse-Glimmer-1.5-30B-Pi-Agent-LoRA).
 
 **NVIDIA, 32 GB (RTX 5090): one agent or many, the same server.** A single agent gets the full speed, and further agents share the card when they come; nothing has to be switched. Eight to ten agents at once is the recommended range, twelve works with less speed for each. Allow 45 GB of disk with the container.
