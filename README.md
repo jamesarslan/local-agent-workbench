@@ -4,7 +4,7 @@ Agent Workbench is a desktop app that lets you pick where a model runs (on this 
 
 Version 0.6.1 · MITNC-1.0 licence · Windows x64, Linux x64, macOS arm64 (preview) · [Website](https://jamesarslan.github.io/local-agent-workbench/) · [Changelog](CHANGELOG.md)
 
-Development has moved to [Eva](https://github.com/jamesarslan/eva-agent-workspace), a larger project that carries this work forward: a private AI workspace that runs on your own computer ([project page](https://jamesarslan.github.io/eva-agent-workspace/)). Agent Workbench 0.6.1 stays here as it is, and new work happens in Eva. Its [model recipes](docs/model-sources.md#muse-glimmer-15-30b-recipes) are still updated.
+Development has moved to [Eva](https://github.com/jamesarslan/eva-agent-workspace), a larger project that carries this work forward: a private AI workspace that runs on your own computer ([project page](https://jamesarslan.github.io/eva-agent-workspace/)). Agent Workbench 0.6.1 stays here as it is, and new work happens in Eva. Model recipes are now kept in [local-ai-coding-setup](https://github.com/jamesarslan/local-ai-coding-setup).
 
 ## Is this for you?
 
