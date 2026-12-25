@@ -605,7 +605,7 @@ def tested_table_rows(readme):
 class RecordTests(unittest.TestCase):
     def test_site_file(self):
         data = site()
-        self.assertEqual(set(data), {"version", "tag", "repo", "branch", "site", "successor_repo", "successor_site"}, msg="docs/site.json must hold exactly version, tag, repo, branch, site, successor_repo and successor_site.")
+        self.assertEqual(set(data), {"version", "tag", "repo", "branch", "site", "successor_repo", "successor_site", "recipes_repo"}, msg="docs/site.json must hold exactly version, tag, repo, branch, site, successor_repo, successor_site and recipes_repo.")
         self.assertEqual(data["version"], "0.6.1", msg="docs/site.json version must be 0.6.1.")
         self.assertEqual(data["tag"], "v" + data["version"], msg="docs/site.json tag must be v plus the version.")
         self.assertRegex(data["repo"], r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", msg="docs/site.json repo must be owner/name.")
