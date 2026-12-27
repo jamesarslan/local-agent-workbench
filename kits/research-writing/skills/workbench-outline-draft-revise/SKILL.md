@@ -1,7 +1,7 @@
 ---
 name: workbench-outline-draft-revise
 description: "Write or rewrite a document in passes. Use for a report, paper, article or long section: outline first, draft one section at a time, then revise separately for structure, clarity and style."
-license: LicenseRef-MITNC-1.0
+license: MIT
 metadata:
   source: agent-workbench
   version: "0.4.0"

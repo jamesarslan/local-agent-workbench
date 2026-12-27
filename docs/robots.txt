@@ -1,4 +1,4 @@
-# Agent Workbench (MITNC-1.0) — GitHub Pages site
+# Agent Workbench (MIT) — GitHub Pages site
 # Machine-readable LLM summary: /local-agent-workbench/llms.txt
 
 User-agent: *

@@ -1,7 +1,7 @@
 ---
 name: workbench-csv
 description: "CSV and TSV files. Use to inspect, clean or convert one: find encoding, delimiter, header and row shape from a sample, keep identifiers as text, write a new file and verify the counts."
-license: LicenseRef-MITNC-1.0
+license: MIT
 metadata:
   source: agent-workbench
   version: "0.4.0"

@@ -1,7 +1,7 @@
 ---
 name: workbench-citations
 description: "Cite sources and keep the bibliography. Use when adding a citation or a reference entry: follow the project's style, take entry data from the source, never invent a reference, mark unverified claims."
-license: LicenseRef-MITNC-1.0
+license: MIT
 metadata:
   source: agent-workbench
   version: "0.4.0"
